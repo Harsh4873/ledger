@@ -1,0 +1,1560 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-25T23:54:19Z",
+  "provider": "FRED (BLS & EIA public series)",
+  "partial": false,
+  "series": [
+    {
+      "id": "GASREGW",
+      "key": "gas_us",
+      "label": "Regular Gas (U.S. avg)",
+      "group": "gas",
+      "unit": "gal",
+      "unitLabel": "/ gal",
+      "source": "EIA via FRED",
+      "latestValue": 3.324,
+      "latestDate": "2026-12-21",
+      "previousValue": 3.393,
+      "previousDate": "2026-12-14",
+      "delta": -0.069,
+      "deltaPct": -2.03,
+      "yoyPct": 17.0,
+      "sourceUrl": "https://fred.stlouisfed.org/series/GASREGW",
+      "history": [
+        {
+          "date": "2026-08-24",
+          "value": 4.085
+        },
+        {
+          "date": "2026-08-31",
+          "value": 4.071
+        },
+        {
+          "date": "2026-09-07",
+          "value": 4.157
+        },
+        {
+          "date": "2026-09-14",
+          "value": 4.319
+        },
+        {
+          "date": "2026-09-21",
+          "value": 4.478
+        },
+        {
+          "date": "2026-09-28",
+          "value": 4.465
+        },
+        {
+          "date": "2026-10-05",
+          "value": 4.354
+        },
+        {
+          "date": "2026-10-12",
+          "value": 4.331
+        },
+        {
+          "date": "2026-10-19",
+          "value": 4.284
+        },
+        {
+          "date": "2026-10-26",
+          "value": 4.269
+        },
+        {
+          "date": "2026-11-02",
+          "value": 4.153
+        },
+        {
+          "date": "2026-11-09",
+          "value": 3.995
+        },
+        {
+          "date": "2026-11-16",
+          "value": 3.805
+        },
+        {
+          "date": "2026-11-23",
+          "value": 3.642
+        },
+        {
+          "date": "2026-11-30",
+          "value": 3.505
+        },
+        {
+          "date": "2026-12-07",
+          "value": 3.464
+        },
+        {
+          "date": "2026-12-14",
+          "value": 3.393
+        },
+        {
+          "date": "2026-12-21",
+          "value": 3.324
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "GASREGCOVW",
+      "key": "gas_gulf",
+      "label": "Regular Gas (Gulf Coast)",
+      "group": "gas",
+      "unit": "gal",
+      "unitLabel": "/ gal",
+      "source": "EIA via FRED",
+      "latestValue": 3.143,
+      "latestDate": "2026-12-21",
+      "previousValue": 3.225,
+      "previousDate": "2026-12-14",
+      "delta": -0.082,
+      "deltaPct": -2.54,
+      "yoyPct": 15.55,
+      "sourceUrl": "https://fred.stlouisfed.org/series/GASREGCOVW",
+      "history": [
+        {
+          "date": "2026-08-24",
+          "value": 3.949
+        },
+        {
+          "date": "2026-08-31",
+          "value": 3.916
+        },
+        {
+          "date": "2026-09-07",
+          "value": 3.996
+        },
+        {
+          "date": "2026-09-14",
+          "value": 4.168
+        },
+        {
+          "date": "2026-09-21",
+          "value": 4.337
+        },
+        {
+          "date": "2026-09-28",
+          "value": 4.309
+        },
+        {
+          "date": "2026-10-05",
+          "value": 4.157
+        },
+        {
+          "date": "2026-10-12",
+          "value": 4.15
+        },
+        {
+          "date": "2026-10-19",
+          "value": 4.121
+        },
+        {
+          "date": "2026-10-26",
+          "value": 4.121
+        },
+        {
+          "date": "2026-11-02",
+          "value": 3.996
+        },
+        {
+          "date": "2026-11-09",
+          "value": 3.836
+        },
+        {
+          "date": "2026-11-16",
+          "value": 3.633
+        },
+        {
+          "date": "2026-11-23",
+          "value": 3.461
+        },
+        {
+          "date": "2026-11-30",
+          "value": 3.315
+        },
+        {
+          "date": "2026-12-07",
+          "value": 3.295
+        },
+        {
+          "date": "2026-12-14",
+          "value": 3.225
+        },
+        {
+          "date": "2026-12-21",
+          "value": 3.143
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU000072610",
+      "key": "electricity",
+      "label": "Electricity (U.S. avg)",
+      "group": "utility",
+      "unit": "kwh",
+      "unitLabel": "/ kWh",
+      "source": "BLS via FRED",
+      "latestValue": 0.194,
+      "latestDate": "2026-11-01",
+      "previousValue": 0.19,
+      "previousDate": "2026-10-01",
+      "delta": 0.004,
+      "deltaPct": 2.11,
+      "yoyPct": 2.65,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU000072610",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 0.189
+        },
+        {
+          "date": "2025-12-01",
+          "value": 0.189
+        },
+        {
+          "date": "2026-01-01",
+          "value": 0.192
+        },
+        {
+          "date": "2026-02-01",
+          "value": 0.189
+        },
+        {
+          "date": "2026-03-01",
+          "value": 0.19
+        },
+        {
+          "date": "2026-04-01",
+          "value": 0.194
+        },
+        {
+          "date": "2026-05-01",
+          "value": 0.196
+        },
+        {
+          "date": "2026-06-01",
+          "value": 0.198
+        },
+        {
+          "date": "2026-07-01",
+          "value": 0.197
+        },
+        {
+          "date": "2026-08-01",
+          "value": 0.196
+        },
+        {
+          "date": "2026-09-01",
+          "value": 0.196
+        },
+        {
+          "date": "2026-10-01",
+          "value": 0.19
+        },
+        {
+          "date": "2026-11-01",
+          "value": 0.194
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000708111",
+      "key": "eggs",
+      "label": "Eggs, Grade A Large",
+      "group": "grocery",
+      "unit": "doz",
+      "unitLabel": "/ dozen",
+      "source": "BLS via FRED",
+      "latestValue": 2.301,
+      "latestDate": "2026-11-01",
+      "previousValue": 2.32,
+      "previousDate": "2026-10-01",
+      "delta": -0.019,
+      "deltaPct": -0.82,
+      "yoyPct": -19.55,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000708111",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 2.86
+        },
+        {
+          "date": "2025-12-01",
+          "value": 2.712
+        },
+        {
+          "date": "2026-01-01",
+          "value": 2.577
+        },
+        {
+          "date": "2026-02-01",
+          "value": 2.5
+        },
+        {
+          "date": "2026-03-01",
+          "value": 2.348
+        },
+        {
+          "date": "2026-04-01",
+          "value": 2.25
+        },
+        {
+          "date": "2026-05-01",
+          "value": 2.191
+        },
+        {
+          "date": "2026-06-01",
+          "value": 2.141
+        },
+        {
+          "date": "2026-07-01",
+          "value": 2.189
+        },
+        {
+          "date": "2026-08-01",
+          "value": 2.272
+        },
+        {
+          "date": "2026-09-01",
+          "value": 2.272
+        },
+        {
+          "date": "2026-10-01",
+          "value": 2.32
+        },
+        {
+          "date": "2026-11-01",
+          "value": 2.301
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000709112",
+      "key": "milk",
+      "label": "Whole Milk",
+      "group": "grocery",
+      "unit": "gal",
+      "unitLabel": "/ gal",
+      "source": "BLS via FRED",
+      "latestValue": 4.187,
+      "latestDate": "2026-11-01",
+      "previousValue": 4.101,
+      "previousDate": "2026-10-01",
+      "delta": 0.086,
+      "deltaPct": 2.1,
+      "yoyPct": 4.75,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000709112",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 3.997
+        },
+        {
+          "date": "2025-12-01",
+          "value": 4.047
+        },
+        {
+          "date": "2026-01-01",
+          "value": 4.1
+        },
+        {
+          "date": "2026-02-01",
+          "value": 4.026
+        },
+        {
+          "date": "2026-03-01",
+          "value": 4.067
+        },
+        {
+          "date": "2026-04-01",
+          "value": 4.136
+        },
+        {
+          "date": "2026-05-01",
+          "value": 4.217
+        },
+        {
+          "date": "2026-06-01",
+          "value": 4.317
+        },
+        {
+          "date": "2026-07-01",
+          "value": 4.313
+        },
+        {
+          "date": "2026-08-01",
+          "value": 4.229
+        },
+        {
+          "date": "2026-09-01",
+          "value": 4.106
+        },
+        {
+          "date": "2026-10-01",
+          "value": 4.101
+        },
+        {
+          "date": "2026-11-01",
+          "value": 4.187
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000702111",
+      "key": "bread",
+      "label": "White Pan Bread",
+      "group": "grocery",
+      "unit": "lb",
+      "unitLabel": "/ lb",
+      "source": "BLS via FRED",
+      "latestValue": 1.875,
+      "latestDate": "2026-11-01",
+      "previousValue": 1.861,
+      "previousDate": "2026-10-01",
+      "delta": 0.014,
+      "deltaPct": 0.75,
+      "yoyPct": 4.75,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000702111",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 1.79
+        },
+        {
+          "date": "2025-12-01",
+          "value": 1.833
+        },
+        {
+          "date": "2026-01-01",
+          "value": 1.843
+        },
+        {
+          "date": "2026-02-01",
+          "value": 1.85
+        },
+        {
+          "date": "2026-03-01",
+          "value": 1.808
+        },
+        {
+          "date": "2026-04-01",
+          "value": 1.869
+        },
+        {
+          "date": "2026-05-01",
+          "value": 1.83
+        },
+        {
+          "date": "2026-06-01",
+          "value": 1.814
+        },
+        {
+          "date": "2026-07-01",
+          "value": 1.82
+        },
+        {
+          "date": "2026-08-01",
+          "value": 1.823
+        },
+        {
+          "date": "2026-09-01",
+          "value": 1.83
+        },
+        {
+          "date": "2026-10-01",
+          "value": 1.861
+        },
+        {
+          "date": "2026-11-01",
+          "value": 1.875
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000701111",
+      "key": "flour",
+      "label": "All-Purpose Flour",
+      "group": "grocery",
+      "unit": "lb",
+      "unitLabel": "/ lb",
+      "source": "BLS via FRED",
+      "latestValue": 0.525,
+      "latestDate": "2026-11-01",
+      "previousValue": 0.536,
+      "previousDate": "2026-10-01",
+      "delta": -0.011,
+      "deltaPct": -2.05,
+      "yoyPct": -4.89,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000701111",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 0.552
+        },
+        {
+          "date": "2025-12-01",
+          "value": 0.554
+        },
+        {
+          "date": "2026-01-01",
+          "value": 0.565
+        },
+        {
+          "date": "2026-02-01",
+          "value": 0.549
+        },
+        {
+          "date": "2026-03-01",
+          "value": 0.549
+        },
+        {
+          "date": "2026-04-01",
+          "value": 0.543
+        },
+        {
+          "date": "2026-05-01",
+          "value": 0.544
+        },
+        {
+          "date": "2026-06-01",
+          "value": 0.544
+        },
+        {
+          "date": "2026-07-01",
+          "value": 0.543
+        },
+        {
+          "date": "2026-08-01",
+          "value": 0.548
+        },
+        {
+          "date": "2026-09-01",
+          "value": 0.545
+        },
+        {
+          "date": "2026-10-01",
+          "value": 0.536
+        },
+        {
+          "date": "2026-11-01",
+          "value": 0.525
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000710212",
+      "key": "cheese",
+      "label": "Cheddar Cheese",
+      "group": "grocery",
+      "unit": "lb",
+      "unitLabel": "/ lb",
+      "source": "BLS via FRED",
+      "latestValue": 5.783,
+      "latestDate": "2026-11-01",
+      "previousValue": 6.127,
+      "previousDate": "2026-10-01",
+      "delta": -0.344,
+      "deltaPct": -5.61,
+      "yoyPct": 2.61,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000710212",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 5.636
+        },
+        {
+          "date": "2025-12-01",
+          "value": 5.789
+        },
+        {
+          "date": "2026-01-01",
+          "value": 5.982
+        },
+        {
+          "date": "2026-02-01",
+          "value": 5.987
+        },
+        {
+          "date": "2026-03-01",
+          "value": 5.97
+        },
+        {
+          "date": "2026-04-01",
+          "value": 6.029
+        },
+        {
+          "date": "2026-05-01",
+          "value": 5.685
+        },
+        {
+          "date": "2026-06-01",
+          "value": 5.96
+        },
+        {
+          "date": "2026-07-01",
+          "value": 5.741
+        },
+        {
+          "date": "2026-08-01",
+          "value": 5.983
+        },
+        {
+          "date": "2026-09-01",
+          "value": 6.133
+        },
+        {
+          "date": "2026-10-01",
+          "value": 6.127
+        },
+        {
+          "date": "2026-11-01",
+          "value": 5.783
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000711211",
+      "key": "bananas",
+      "label": "Bananas",
+      "group": "grocery",
+      "unit": "lb",
+      "unitLabel": "/ lb",
+      "source": "BLS via FRED",
+      "latestValue": 0.645,
+      "latestDate": "2026-11-01",
+      "previousValue": 0.655,
+      "previousDate": "2026-10-01",
+      "delta": -0.01,
+      "deltaPct": -1.53,
+      "yoyPct": -2.86,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000711211",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 0.664
+        },
+        {
+          "date": "2025-12-01",
+          "value": 0.656
+        },
+        {
+          "date": "2026-01-01",
+          "value": 0.653
+        },
+        {
+          "date": "2026-02-01",
+          "value": 0.653
+        },
+        {
+          "date": "2026-03-01",
+          "value": 0.657
+        },
+        {
+          "date": "2026-04-01",
+          "value": 0.654
+        },
+        {
+          "date": "2026-05-01",
+          "value": 0.646
+        },
+        {
+          "date": "2026-06-01",
+          "value": 0.645
+        },
+        {
+          "date": "2026-07-01",
+          "value": 0.65
+        },
+        {
+          "date": "2026-08-01",
+          "value": 0.652
+        },
+        {
+          "date": "2026-09-01",
+          "value": 0.656
+        },
+        {
+          "date": "2026-10-01",
+          "value": 0.655
+        },
+        {
+          "date": "2026-11-01",
+          "value": 0.645
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000712112",
+      "key": "potatoes",
+      "label": "White Potatoes",
+      "group": "grocery",
+      "unit": "lb",
+      "unitLabel": "/ lb",
+      "source": "BLS via FRED",
+      "latestValue": 0.957,
+      "latestDate": "2026-11-01",
+      "previousValue": 0.99,
+      "previousDate": "2026-10-01",
+      "delta": -0.033,
+      "deltaPct": -3.33,
+      "yoyPct": -5.62,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000712112",
+      "history": [
+        {
+          "date": "2025-09-01",
+          "value": 1.014
+        },
+        {
+          "date": "2025-12-01",
+          "value": 0.847
+        },
+        {
+          "date": "2026-01-01",
+          "value": 0.871
+        },
+        {
+          "date": "2026-02-01",
+          "value": 0.866
+        },
+        {
+          "date": "2026-03-01",
+          "value": 0.847
+        },
+        {
+          "date": "2026-04-01",
+          "value": 0.86
+        },
+        {
+          "date": "2026-05-01",
+          "value": 0.894
+        },
+        {
+          "date": "2026-06-01",
+          "value": 0.923
+        },
+        {
+          "date": "2026-07-01",
+          "value": 0.942
+        },
+        {
+          "date": "2026-08-01",
+          "value": 0.976
+        },
+        {
+          "date": "2026-09-01",
+          "value": 0.989
+        },
+        {
+          "date": "2026-10-01",
+          "value": 0.99
+        },
+        {
+          "date": "2026-11-01",
+          "value": 0.957
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000712311",
+      "key": "tomatoes",
+      "label": "Tomatoes",
+      "group": "grocery",
+      "unit": "lb",
+      "unitLabel": "/ lb",
+      "source": "BLS via FRED",
+      "latestValue": 2.532,
+      "latestDate": "2026-11-01",
+      "previousValue": 2.084,
+      "previousDate": "2026-10-01",
+      "delta": 0.448,
+      "deltaPct": 21.5,
+      "yoyPct": 38.51,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000712311",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 1.828
+        },
+        {
+          "date": "2025-12-01",
+          "value": 1.84
+        },
+        {
+          "date": "2026-01-01",
+          "value": 1.791
+        },
+        {
+          "date": "2026-02-01",
+          "value": 1.902
+        },
+        {
+          "date": "2026-03-01",
+          "value": 2.255
+        },
+        {
+          "date": "2026-04-01",
+          "value": 2.689
+        },
+        {
+          "date": "2026-05-01",
+          "value": 2.489
+        },
+        {
+          "date": "2026-06-01",
+          "value": 2.154
+        },
+        {
+          "date": "2026-07-01",
+          "value": 2.003
+        },
+        {
+          "date": "2026-08-01",
+          "value": 1.977
+        },
+        {
+          "date": "2026-09-01",
+          "value": 1.992
+        },
+        {
+          "date": "2026-10-01",
+          "value": 2.084
+        },
+        {
+          "date": "2026-11-01",
+          "value": 2.532
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000717311",
+      "key": "coffee",
+      "label": "Ground Coffee",
+      "group": "grocery",
+      "unit": "lb",
+      "unitLabel": "/ lb",
+      "source": "BLS via FRED",
+      "latestValue": 9.329,
+      "latestDate": "2026-11-01",
+      "previousValue": 9.249,
+      "previousDate": "2026-10-01",
+      "delta": 0.08,
+      "deltaPct": 0.86,
+      "yoyPct": 0.77,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000717311",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 9.258
+        },
+        {
+          "date": "2025-12-01",
+          "value": 9.053
+        },
+        {
+          "date": "2026-01-01",
+          "value": 9.366
+        },
+        {
+          "date": "2026-02-01",
+          "value": 9.459
+        },
+        {
+          "date": "2026-03-01",
+          "value": 9.608
+        },
+        {
+          "date": "2026-04-01",
+          "value": 9.723
+        },
+        {
+          "date": "2026-05-01",
+          "value": 9.511
+        },
+        {
+          "date": "2026-06-01",
+          "value": 9.457
+        },
+        {
+          "date": "2026-07-01",
+          "value": 9.317
+        },
+        {
+          "date": "2026-08-01",
+          "value": 9.299
+        },
+        {
+          "date": "2026-09-01",
+          "value": 9.332
+        },
+        {
+          "date": "2026-10-01",
+          "value": 9.249
+        },
+        {
+          "date": "2026-11-01",
+          "value": 9.329
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000715211",
+      "key": "sugar",
+      "label": "White Sugar",
+      "group": "grocery",
+      "unit": "lb",
+      "unitLabel": "/ lb",
+      "source": "BLS via FRED",
+      "latestValue": 0.933,
+      "latestDate": "2026-11-01",
+      "previousValue": 1.001,
+      "previousDate": "2026-10-01",
+      "delta": -0.068,
+      "deltaPct": -6.79,
+      "yoyPct": -5.85,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000715211",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 0.991
+        },
+        {
+          "date": "2025-12-01",
+          "value": 0.985
+        },
+        {
+          "date": "2026-01-01",
+          "value": 1.022
+        },
+        {
+          "date": "2026-02-01",
+          "value": 1.016
+        },
+        {
+          "date": "2026-03-01",
+          "value": 0.996
+        },
+        {
+          "date": "2026-04-01",
+          "value": 1.006
+        },
+        {
+          "date": "2026-05-01",
+          "value": 1.034
+        },
+        {
+          "date": "2026-06-01",
+          "value": 1.018
+        },
+        {
+          "date": "2026-07-01",
+          "value": 1.024
+        },
+        {
+          "date": "2026-08-01",
+          "value": 1.024
+        },
+        {
+          "date": "2026-09-01",
+          "value": 1.019
+        },
+        {
+          "date": "2026-10-01",
+          "value": 1.001
+        },
+        {
+          "date": "2026-11-01",
+          "value": 0.933
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000701312",
+      "key": "rice",
+      "label": "Long-Grain White Rice",
+      "group": "grocery",
+      "unit": "lb",
+      "unitLabel": "/ lb",
+      "source": "BLS via FRED",
+      "latestValue": 1.115,
+      "latestDate": "2026-11-01",
+      "previousValue": 1.101,
+      "previousDate": "2026-10-01",
+      "delta": 0.014,
+      "deltaPct": 1.27,
+      "yoyPct": 4.69,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000701312",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 1.065
+        },
+        {
+          "date": "2025-12-01",
+          "value": 1.076
+        },
+        {
+          "date": "2026-01-01",
+          "value": 1.059
+        },
+        {
+          "date": "2026-02-01",
+          "value": 1.074
+        },
+        {
+          "date": "2026-03-01",
+          "value": 1.06
+        },
+        {
+          "date": "2026-04-01",
+          "value": 1.076
+        },
+        {
+          "date": "2026-05-01",
+          "value": 1.071
+        },
+        {
+          "date": "2026-06-01",
+          "value": 1.089
+        },
+        {
+          "date": "2026-07-01",
+          "value": 1.1
+        },
+        {
+          "date": "2026-08-01",
+          "value": 1.111
+        },
+        {
+          "date": "2026-09-01",
+          "value": 1.118
+        },
+        {
+          "date": "2026-10-01",
+          "value": 1.101
+        },
+        {
+          "date": "2026-11-01",
+          "value": 1.115
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000701322",
+      "key": "pasta",
+      "label": "Spaghetti & Macaroni",
+      "group": "grocery",
+      "unit": "lb",
+      "unitLabel": "/ lb",
+      "source": "BLS via FRED",
+      "latestValue": 1.398,
+      "latestDate": "2026-11-01",
+      "previousValue": 1.384,
+      "previousDate": "2026-10-01",
+      "delta": 0.014,
+      "deltaPct": 1.01,
+      "yoyPct": 7.54,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000701322",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 1.3
+        },
+        {
+          "date": "2025-12-01",
+          "value": 1.311
+        },
+        {
+          "date": "2026-01-01",
+          "value": 1.325
+        },
+        {
+          "date": "2026-02-01",
+          "value": 1.323
+        },
+        {
+          "date": "2026-03-01",
+          "value": 1.308
+        },
+        {
+          "date": "2026-04-01",
+          "value": 1.343
+        },
+        {
+          "date": "2026-05-01",
+          "value": 1.374
+        },
+        {
+          "date": "2026-06-01",
+          "value": 1.367
+        },
+        {
+          "date": "2026-07-01",
+          "value": 1.381
+        },
+        {
+          "date": "2026-08-01",
+          "value": 1.374
+        },
+        {
+          "date": "2026-09-01",
+          "value": 1.375
+        },
+        {
+          "date": "2026-10-01",
+          "value": 1.384
+        },
+        {
+          "date": "2026-11-01",
+          "value": 1.398
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000714233",
+      "key": "beans",
+      "label": "Dried Beans",
+      "group": "grocery",
+      "unit": "lb",
+      "unitLabel": "/ lb",
+      "source": "BLS via FRED",
+      "latestValue": 1.615,
+      "latestDate": "2026-11-01",
+      "previousValue": 1.68,
+      "previousDate": "2026-10-01",
+      "delta": -0.065,
+      "deltaPct": -3.87,
+      "yoyPct": -4.21,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000714233",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 1.686
+        },
+        {
+          "date": "2025-12-01",
+          "value": 1.689
+        },
+        {
+          "date": "2026-01-01",
+          "value": 1.702
+        },
+        {
+          "date": "2026-02-01",
+          "value": 1.704
+        },
+        {
+          "date": "2026-03-01",
+          "value": 1.696
+        },
+        {
+          "date": "2026-04-01",
+          "value": 1.705
+        },
+        {
+          "date": "2026-05-01",
+          "value": 1.669
+        },
+        {
+          "date": "2026-06-01",
+          "value": 1.626
+        },
+        {
+          "date": "2026-07-01",
+          "value": 1.689
+        },
+        {
+          "date": "2026-08-01",
+          "value": 1.63
+        },
+        {
+          "date": "2026-09-01",
+          "value": 1.669
+        },
+        {
+          "date": "2026-10-01",
+          "value": 1.68
+        },
+        {
+          "date": "2026-11-01",
+          "value": 1.615
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "APU0000711311",
+      "key": "oranges",
+      "label": "Navel Oranges",
+      "group": "grocery",
+      "unit": "lb",
+      "unitLabel": "/ lb",
+      "source": "BLS via FRED",
+      "latestValue": 1.723,
+      "latestDate": "2026-09-01",
+      "previousValue": 1.709,
+      "previousDate": "2026-08-01",
+      "delta": 0.014,
+      "deltaPct": 0.82,
+      "yoyPct": 10.17,
+      "sourceUrl": "https://fred.stlouisfed.org/series/APU0000711311",
+      "history": [
+        {
+          "date": "2025-05-01",
+          "value": 1.564
+        },
+        {
+          "date": "2025-06-01",
+          "value": 1.633
+        },
+        {
+          "date": "2025-08-01",
+          "value": 1.795
+        },
+        {
+          "date": "2025-09-01",
+          "value": 1.803
+        },
+        {
+          "date": "2025-12-01",
+          "value": 1.57
+        },
+        {
+          "date": "2026-01-01",
+          "value": 1.536
+        },
+        {
+          "date": "2026-02-01",
+          "value": 1.508
+        },
+        {
+          "date": "2026-03-01",
+          "value": 1.483
+        },
+        {
+          "date": "2026-04-01",
+          "value": 1.504
+        },
+        {
+          "date": "2026-05-01",
+          "value": 1.542
+        },
+        {
+          "date": "2026-06-01",
+          "value": 1.54
+        },
+        {
+          "date": "2026-08-01",
+          "value": 1.709
+        },
+        {
+          "date": "2026-09-01",
+          "value": 1.723
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "CUSR0000SAF11",
+      "key": "cpi_food_home",
+      "label": "CPI: Food at Home",
+      "group": "index",
+      "unit": "index",
+      "unitLabel": "index",
+      "source": "BLS via FRED",
+      "latestValue": 324.625,
+      "latestDate": "2026-11-01",
+      "previousValue": 322.535,
+      "previousDate": "2026-10-01",
+      "delta": 2.09,
+      "deltaPct": 0.65,
+      "yoyPct": 3.06,
+      "sourceUrl": "https://fred.stlouisfed.org/series/CUSR0000SAF11",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 315.0
+        },
+        {
+          "date": "2025-12-01",
+          "value": 316.982
+        },
+        {
+          "date": "2026-01-01",
+          "value": 317.589
+        },
+        {
+          "date": "2026-02-01",
+          "value": 318.985
+        },
+        {
+          "date": "2026-03-01",
+          "value": 318.462
+        },
+        {
+          "date": "2026-04-01",
+          "value": 320.633
+        },
+        {
+          "date": "2026-05-01",
+          "value": 320.836
+        },
+        {
+          "date": "2026-06-01",
+          "value": 321.446
+        },
+        {
+          "date": "2026-07-01",
+          "value": 321.216
+        },
+        {
+          "date": "2026-08-01",
+          "value": 321.335
+        },
+        {
+          "date": "2026-09-01",
+          "value": 321.111
+        },
+        {
+          "date": "2026-10-01",
+          "value": 322.535
+        },
+        {
+          "date": "2026-11-01",
+          "value": 324.625
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "CUSR0000SEFV",
+      "key": "cpi_food_away",
+      "label": "CPI: Food Away from Home",
+      "group": "index",
+      "unit": "index",
+      "unitLabel": "index",
+      "source": "BLS via FRED",
+      "latestValue": 402.163,
+      "latestDate": "2026-11-01",
+      "previousValue": 400.85,
+      "previousDate": "2026-10-01",
+      "delta": 1.313,
+      "deltaPct": 0.33,
+      "yoyPct": 3.86,
+      "sourceUrl": "https://fred.stlouisfed.org/series/CUSR0000SEFV",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 387.202
+        },
+        {
+          "date": "2025-12-01",
+          "value": 389.889
+        },
+        {
+          "date": "2026-01-01",
+          "value": 390.471
+        },
+        {
+          "date": "2026-02-01",
+          "value": 391.706
+        },
+        {
+          "date": "2026-03-01",
+          "value": 392.652
+        },
+        {
+          "date": "2026-04-01",
+          "value": 393.546
+        },
+        {
+          "date": "2026-05-01",
+          "value": 394.728
+        },
+        {
+          "date": "2026-06-01",
+          "value": 395.633
+        },
+        {
+          "date": "2026-07-01",
+          "value": 396.859
+        },
+        {
+          "date": "2026-08-01",
+          "value": 397.868
+        },
+        {
+          "date": "2026-09-01",
+          "value": 398.783
+        },
+        {
+          "date": "2026-10-01",
+          "value": 400.85
+        },
+        {
+          "date": "2026-11-01",
+          "value": 402.163
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "CUSR0000SETB01",
+      "key": "cpi_gas",
+      "label": "CPI: Gasoline",
+      "group": "index",
+      "unit": "index",
+      "unitLabel": "index",
+      "source": "BLS via FRED",
+      "latestValue": 347.809,
+      "latestDate": "2026-11-01",
+      "previousValue": 380.468,
+      "previousDate": "2026-10-01",
+      "delta": -32.659,
+      "deltaPct": -8.58,
+      "yoyPct": 22.23,
+      "sourceUrl": "https://fred.stlouisfed.org/series/CUSR0000SETB01",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 284.56
+        },
+        {
+          "date": "2025-12-01",
+          "value": 283.599
+        },
+        {
+          "date": "2026-01-01",
+          "value": 274.547
+        },
+        {
+          "date": "2026-02-01",
+          "value": 276.754
+        },
+        {
+          "date": "2026-03-01",
+          "value": 335.5
+        },
+        {
+          "date": "2026-04-01",
+          "value": 353.74
+        },
+        {
+          "date": "2026-05-01",
+          "value": 378.66
+        },
+        {
+          "date": "2026-06-01",
+          "value": 341.98
+        },
+        {
+          "date": "2026-07-01",
+          "value": 332.215
+        },
+        {
+          "date": "2026-08-01",
+          "value": 345.169
+        },
+        {
+          "date": "2026-09-01",
+          "value": 376.558
+        },
+        {
+          "date": "2026-10-01",
+          "value": 380.468
+        },
+        {
+          "date": "2026-11-01",
+          "value": 347.809
+        }
+      ],
+      "staleFallback": false
+    },
+    {
+      "id": "CUSR0000SEHF01",
+      "key": "cpi_electricity",
+      "label": "CPI: Electricity",
+      "group": "index",
+      "unit": "index",
+      "unitLabel": "index",
+      "source": "BLS via FRED",
+      "latestValue": 311.324,
+      "latestDate": "2026-11-01",
+      "previousValue": 309.088,
+      "previousDate": "2026-10-01",
+      "delta": 2.236,
+      "deltaPct": 0.72,
+      "yoyPct": 3.74,
+      "sourceUrl": "https://fred.stlouisfed.org/series/CUSR0000SEHF01",
+      "history": [
+        {
+          "date": "2025-11-01",
+          "value": 300.112
+        },
+        {
+          "date": "2025-12-01",
+          "value": 300.563
+        },
+        {
+          "date": "2026-01-01",
+          "value": 300.241
+        },
+        {
+          "date": "2026-02-01",
+          "value": 298.113
+        },
+        {
+          "date": "2026-03-01",
+          "value": 300.545
+        },
+        {
+          "date": "2026-04-01",
+          "value": 306.977
+        },
+        {
+          "date": "2026-05-01",
+          "value": 308.903
+        },
+        {
+          "date": "2026-06-01",
+          "value": 305.692
+        },
+        {
+          "date": "2026-07-01",
+          "value": 306.095
+        },
+        {
+          "date": "2026-08-01",
+          "value": 305.444
+        },
+        {
+          "date": "2026-09-01",
+          "value": 306.199
+        },
+        {
+          "date": "2026-10-01",
+          "value": 309.088
+        },
+        {
+          "date": "2026-11-01",
+          "value": 311.324
+        }
+      ],
+      "staleFallback": false
+    }
+  ]
+}
