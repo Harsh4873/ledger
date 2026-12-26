@@ -27,6 +27,7 @@ export interface Transaction {
   tags: string[];
   gallons?: number; // For gas fill-ups
   odometer?: number; // Optional odometer for MPG
+  fuelGrade?: '87' | '89' | '93' | 'ev';
   isDemo?: boolean;
   createdAtMs: number;
 }
@@ -90,6 +91,16 @@ export interface SplitGroup {
 
 export type SplitGroupExpense = SplitExpense;
 
+export interface BasketItem {
+  id: string;
+  itemId?: string;
+  name: string;
+  store: string;
+  estimatedPrice: number;
+  qty: number;
+  checked: boolean;
+}
+
 export interface LedgerMeta {
   id: 'settings';
   theme: 'dark' | 'light' | 'system';
@@ -97,6 +108,7 @@ export interface LedgerMeta {
   gasBenchmarkKey: 'gas_us' | 'gas_gulf';
   monthlyIncomeGoal: number;
   monthlyExpenseCap: number;
+  basket?: BasketItem[];
 }
 
 export interface BenchmarkPoint {
@@ -159,4 +171,4 @@ export type LedgerStoreName =
   | 'splits'
   | 'meta';
 
-export type LedgerTab = 'overview' | 'transactions' | 'prices' | 'recurring' | 'analytics';
+export type LedgerTab = 'overview' | 'transactions' | 'groceries' | 'gas' | 'recurring' | 'analytics' | 'settings';

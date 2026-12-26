@@ -5,10 +5,14 @@ import {
   computeFolderSlices,
   computeGasStats,
   computeMonthlySeries,
+  computeStationLeaderboard,
+  computeTopMerchants,
   computeUnitPrice,
+  computeWeekdayTotals,
   findCheapestObservation,
   importBankCsv,
   normalizeToMonthly,
+  parseQuickReceiptText,
   settleSplitGroup,
 } from './finance';
 import { parsePackageQuantity } from './apis';
@@ -105,5 +109,20 @@ describe('ledger finance engine', () => {
     const series = computeMonthlySeries(txs, '2026-12', 3);
     expect(series).toHaveLength(3);
     expect(series[2].net).toBeCloseTo(350, 2);
+  });
+
+  it('computes weekday totals, top merchants, station leaderboard, and quick receipt lines', () => {
+    const txs: Transaction[] = [
+      { id: '1', date: '2026-12-21', kind: 'expense', amount: 40, currency: 'USD', amountUsd: 40, folderId: 'f_gas', merchant: 'Costco Gas', note: '', paymentMethod: 'card', tags: [], gallons: 12, createdAtMs: 1 },
+      { id: '2', date: '2026-12-22', kind: 'expense', amount: 60, currency: 'USD', amountUsd: 60, folderId: 'f_groceries', merchant: 'H-E-B', note: '', paymentMethod: 'card', tags: [], createdAtMs: 2 },
+    ];
+    expect(computeWeekdayTotals(txs)).toHaveLength(7);
+    expect(computeTopMerchants(txs)[0].merchant).toBe('H-E-B');
+    const lb = computeStationLeaderboard(computeGasStats(txs));
+    expect(lb[0].station).toBe('Costco Gas');
+    const parsed = parseQuickReceiptText('H-E-B $52.10 2026-12-19\n+1850 TAMU Stipend', DEFAULT_FOLDERS);
+    expect(parsed).toHaveLength(2);
+    expect(parsed[0].folderId).toBe('f_groceries');
+    expect(parsed[1].kind).toBe('income');
   });
 });

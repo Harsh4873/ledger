@@ -260,3 +260,138 @@ export function SpendingVelocityChart({
     </svg>
   );
 }
+
+export function WeekdayBarChart({
+  data,
+}: {
+  data: Array<{ day: string; total: number; count: number }>;
+}) {
+  const maxVal = Math.max(10, ...data.map((d) => d.total));
+  const width = 420;
+  const height = 165;
+  const padL = 42;
+  const padB = 26;
+  const padT = 14;
+  const plotW = width - padL - 10;
+  const plotH = height - padB - padT;
+  const slotW = plotW / 7;
+  const barW = Math.min(34, slotW * 0.62);
+
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} className="chart-svg" role="img" aria-label="Spending by day of week">
+      <line x1={padL} y1={padT + plotH} x2={width - 10} y2={padT + plotH} stroke="var(--rule)" />
+      <text x={padL - 6} y={padT + 5} textAnchor="end" className="chart-axis-text">${Math.round(maxVal)}</text>
+      <text x={padL - 6} y={padT + plotH + 4} textAnchor="end" className="chart-axis-text">$0</text>
+      {data.map((d, i) => {
+        const cx = padL + slotW * i + slotW / 2;
+        const h = (d.total / maxVal) * plotH;
+        return (
+          <g key={d.day}>
+            <rect x={cx - barW / 2} y={padT + plotH - h} width={barW} height={Math.max(h, 0)} rx={5} fill="var(--cobalt)" opacity={d.total > 0 ? 0.9 : 0.2}>
+              <title>{`${d.day}: ${formatCurrency(d.total)} (${d.count} txns)`}</title>
+            </rect>
+            <text x={cx} y={height - 7} textAnchor="middle" className="chart-axis-text">{d.day}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+export function NetTrendChart({
+  data,
+}: {
+  data: Array<{ month: string; label: string; net: number }>;
+}) {
+  const maxAbs = Math.max(100, ...data.map((d) => Math.abs(d.net)));
+  const width = 460;
+  const height = 165;
+  const padL = 46;
+  const padB = 26;
+  const padT = 14;
+  const plotW = width - padL - 10;
+  const plotH = height - padB - padT;
+  const midY = padT + plotH / 2;
+  const slotW = plotW / Math.max(1, data.length);
+  const barW = Math.min(34, slotW * 0.56);
+
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} className="chart-svg" role="img" aria-label="Monthly net cashflow">
+      <line x1={padL} y1={midY} x2={width - 10} y2={midY} stroke="var(--muted)" strokeDasharray="3 3" opacity={0.6} />
+      <text x={padL - 6} y={padT + 6} textAnchor="end" className="chart-axis-text">+${Math.round(maxAbs)}</text>
+      <text x={padL - 6} y={midY + 4} textAnchor="end" className="chart-axis-text">$0</text>
+      <text x={padL - 6} y={padT + plotH + 2} textAnchor="end" className="chart-axis-text">-${Math.round(maxAbs)}</text>
+      {data.map((d, i) => {
+        const cx = padL + slotW * i + slotW / 2;
+        const h = (Math.abs(d.net) / maxAbs) * (plotH / 2 - 4);
+        const y = d.net >= 0 ? midY - h : midY;
+        return (
+          <g key={d.month}>
+            <rect x={cx - barW / 2} y={y} width={barW} height={Math.max(h, 2)} rx={4} fill={d.net >= 0 ? 'var(--emerald)' : 'var(--coral)'} opacity={0.9}>
+              <title>{`${d.month} Net: ${formatCurrency(d.net)}`}</title>
+            </rect>
+            <text x={cx} y={height - 7} textAnchor="middle" className="chart-axis-text">{d.label}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+export function DualPriceChart({
+  actual,
+  benchmark,
+  benchmarkLabel,
+}: {
+  actual: Array<{ label: string; value: number }>;
+  benchmark?: number[];
+  benchmarkLabel?: string;
+}) {
+  const vals = [...actual.map((a) => a.value), ...(benchmark ?? [])].filter((v) => Number.isFinite(v));
+  if (vals.length < 2) return <p className="muted-tiny">Log at least two fill-ups to plot pump prices.</p>;
+  const min = Math.min(...vals) - 0.15;
+  const max = Math.max(...vals) + 0.15;
+  const span = max - min || 1;
+  const width = 520;
+  const height = 180;
+  const padL = 46;
+  const padB = 26;
+  const padT = 14;
+  const plotW = width - padL - 14;
+  const plotH = height - padB - padT;
+
+  const toPath = (arr: number[]) =>
+    arr
+      .map((v, i) => {
+        const x = padL + (i / Math.max(1, arr.length - 1)) * plotW;
+        const y = padT + plotH - ((v - min) / span) * plotH;
+        return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(' ');
+
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} className="chart-svg" role="img" aria-label="Pump price versus benchmark">
+      <line x1={padL} y1={padT + plotH} x2={width - 14} y2={padT + plotH} stroke="var(--rule)" />
+      <line x1={padL} y1={padT} x2={width - 14} y2={padT} stroke="var(--rule)" strokeDasharray="3 4" />
+      <text x={padL - 6} y={padT + 4} textAnchor="end" className="chart-axis-text">${max.toFixed(2)}</text>
+      <text x={padL - 6} y={padT + plotH + 4} textAnchor="end" className="chart-axis-text">${min.toFixed(2)}</text>
+      {benchmark && benchmark.length >= 2 && (
+        <path d={toPath(benchmark)} fill="none" stroke="var(--amber)" strokeWidth="2" strokeDasharray="5 4" opacity="0.9">
+          <title>{benchmarkLabel ?? 'Official benchmark'}</title>
+        </path>
+      )}
+      <path d={toPath(actual.map((a) => a.value))} fill="none" stroke="var(--emerald)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      {actual.map((a, i) => {
+        const x = padL + (i / Math.max(1, actual.length - 1)) * plotW;
+        const y = padT + plotH - ((a.value - min) / span) * plotH;
+        return (
+          <circle key={`${a.label}-${i}`} cx={x} cy={y} r={3.5} fill="var(--emerald)">
+            <title>{`${a.label}: $${a.value.toFixed(3)}/gal`}</title>
+          </circle>
+        );
+      })}
+      <text x={padL} y={height - 6} className="chart-axis-text">{actual[0]?.label ?? ''}</text>
+      <text x={width - 14} y={height - 6} textAnchor="end" className="chart-axis-text">{actual[actual.length - 1]?.label ?? ''}</text>
+    </svg>
+  );
+}

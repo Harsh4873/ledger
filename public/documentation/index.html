@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut">
+<title>Ledger · Documentation</title>
+<meta name="description" content="Private local-first personal cashflow, spending folders, grocery unit prices, gas mileage, recurring bills, and live retail price benchmarks.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="/ledger/favicon.png">
+<style>
+:root{
+  --accent:#1b7a54;--accent-ink:var(--accent);
+  --bg:#f7f7f5;--panel:#ffffff;--panel-2:#f1f1ee;--ink:#17181b;--ink-2:#4a4d55;--ink-3:#7a7e88;
+  --line:#e3e3df;--code:#f3f2ee;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
+  --soft:color-mix(in oklab,var(--accent) 12%,transparent);
+  --soft-2:color-mix(in oklab,var(--accent) 22%,transparent);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){:root{--accent-ink:color-mix(in oklab,var(--accent) 55%,#fff);
+  --bg:#0e0f12;--panel:#16181d;--panel-2:#1c1f25;--ink:#eceef2;--ink-2:#b7bcc6;--ink-3:#868c98;
+  --line:#272b33;--code:#1b1e24;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:hidden}
+a{color:var(--accent-ink);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.bar{position:sticky;top:0;z-index:5;backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
+  background:color-mix(in oklab,var(--bg) 82%,transparent);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--ink);text-decoration:none}
+.dot{width:22px;height:22px;border-radius:7px;background:var(--accent);flex:none}
+.brand small{color:var(--ink-3);font-weight:500}
+.bar .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:550;white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent-ink);color:#fff}
+.hero{max-width:1180px;margin:0 auto;padding:44px 20px 8px}
+.eyebrow{display:inline-flex;font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent-ink);background:var(--soft);padding:7px 10px;border-radius:999px}
+.hero h1{font-size:clamp(32px,6vw,52px);line-height:1.06;letter-spacing:-.02em;margin:16px 0 10px}
+.hero p.lede{font-size:clamp(17px,2.2vw,20px);color:var(--ink-2);max-width:760px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink-2)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+nav.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:14px}
+nav.toc b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:8px}
+nav.toc a{display:block;padding:6px 10px;border-left:2px solid var(--line);color:var(--ink-2);text-decoration:none}
+nav.toc a.on{color:var(--ink);border-left-color:var(--accent-ink);background:var(--soft);border-radius:0 8px 8px 0}
+nav.toc details summary{display:none}
+main{min-width:0}
+section{scroll-margin-top:80px;padding-top:8px;margin-bottom:52px}
+h2{font-size:clamp(24px,3.2vw,30px);letter-spacing:-.01em;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+h2 .n{font:600 13px/1 var(--mono);color:var(--accent-ink);background:var(--soft);padding:6px 8px;border-radius:8px}
+h3{font-size:19px;margin:26px 0 8px}
+.sub{color:var(--ink-2);margin:0 0 18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card h4{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--ink-2);font-size:14.5px}
+.stat{font:700 clamp(24px,3vw,30px)/1.1 var(--sans);letter-spacing:-.02em}
+.stat+small{color:var(--ink-3);font-size:13px}
+.flow{display:flex;align-items:stretch;gap:0;margin:20px 0;overflow-x:auto}
+.flow .step{flex:1 1 0;min-width:145px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.flow .step b{display:block;font-size:15px}
+.flow .step span{display:block;color:var(--ink-2);font-size:13.5px;margin-top:4px}
+.flow .step .k{font:600 11px/1 var(--mono);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:block}
+.flow .arrow{flex:0 0 28px;display:grid;place-items:center;color:var(--ink-3)}
+.flow .arrow::before{content:"→";font-size:20px}
+@media (max-width:760px){.flow{flex-direction:column}.flow .arrow::before{content:"↓"}}
+.note{border:1px solid var(--soft-2);background:var(--soft);border-radius:var(--r);padding:14px 16px;margin:18px 0}
+.note.warn{border-color:color-mix(in oklab,#d97706 40%,transparent);background:color-mix(in oklab,#d97706 10%,transparent)}
+.note b:first-child{display:block;margin-bottom:2px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);margin:16px 0;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);background:var(--panel-2)}
+tr:last-child td{border-bottom:0}
+code{font:13.5px var(--mono);background:var(--code);padding:1px 5px;border-radius:5px;word-break:break-word}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font:13px/1.55 var(--mono)}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:14px 0}
+dl.kv dt{font-weight:600}
+dl.kv dd{margin:0;color:var(--ink-2)}
+@media (max-width:560px){dl.kv{grid-template-columns:1fr}dl.kv dd{margin-bottom:8px}}
+.tag{display:inline-block;font:600 12px/1 var(--sans);padding:5px 8px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2);margin:2px 4px 2px 0}
+.tag.a{background:var(--soft);border-color:var(--soft-2);color:var(--accent-ink)}
+details.faq{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+details.faq summary{cursor:pointer;font-weight:600}
+details.faq p{margin:8px 0 0;color:var(--ink-2)}
+.eq{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:14px 0;font-family:var(--mono);font-size:14px}
+footer{border-top:1px solid var(--line);color:var(--ink-3);font-size:14px}
+footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:12px;padding-top:12px}
+  nav.toc{position:static;max-height:none}
+  nav.toc details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  nav.toc details summary{display:block;cursor:pointer;font-weight:600}
+  nav.toc b{display:none}
+  .hero{padding-top:28px}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="../"><span class="dot" aria-hidden="true"></span>Ledger <small>Documentation</small></a>
+  <span class="sp"></span>
+  <a class="btn" href="/documentation/">All Help</a>
+  <a class="btn primary" href="../">Open Ledger</a>
+</div></header>
+<div class="hero">
+  <span class="eyebrow">Documentation</span>
+  <h1>Ledger</h1>
+  <p class="lede">A private, local-first cashflow tracker with spending folders, grocery unit prices, gas mileage, recurring bills, live FX rates, and official BLS/EIA benchmarks.</p>
+  <div class="meta"><span class="chip">harsh.bet/ledger</span><span class="chip">Updated December 25, 2026</span></div>
+</div>
+<div class="wrap">
+  <nav class="toc" aria-label="On this page"><details open><summary>Contents</summary><b>On this page</b></details></nav>
+  <main id="content">
+
+    <section id="overview">
+      <h2>Overview</h2>
+      <p class="sub">A private, local-first cashflow tracker built around spending folders, grocery unit-price comparison, gas mileage, recurring bills, and live public retail benchmarks.</p>
+      <div class="grid">
+        <div class="card"><h4>7 focused tabs</h4><p>Overview, Folders &amp; Log, Groceries, Gas &amp; Fuel, Income &amp; Subs, Analytics &amp; Splits, and Settings &amp; Data — all hash-routed so browser Back and bookmarks work.</p></div>
+        <div class="card"><h4>Real price benchmarks</h4><p>Official BLS retail food averages and EIA gasoline prices refresh twice weekly via GitHub Actions with zero API keys.</p></div>
+        <div class="card"><h4>Live FX &amp; barcodes</h4><p>ECB exchange rates via <code>api.frankfurter.dev</code> and packaged grocery lookup via Open Food Facts run directly in the browser.</p></div>
+        <div class="card"><h4>Never fakes balances</h4><p>Starts completely empty. A clearly marked <code>DEMO</code> toggle lets you explore charts and remove samples in one click.</p></div>
+      </div>
+      <div class="grid">
+        <div class="card"><div class="stat">16</div><small>default folders (10 expense, 6 income) + custom</small></div>
+        <div class="card"><div class="stat">21</div><small>live BLS, EIA &amp; CPI series from FRED</small></div>
+        <div class="card"><div class="stat">8</div><small>currencies supported with cached offline fallback</small></div>
+        <div class="card"><div class="stat">7</div><small>synced Firestore subcollections under <code>ledger_users</code></small></div>
+      </div>
+    </section>
+
+    <section id="tabs">
+      <h2>Tabs and workflows</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Tab</th><th>Route</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag a">Overview</span></td><td><code>#overview</code></td><td>Income, expenses, net cashflow, savings rate, daily burn, safe-to-spend, budget health alerts, upcoming bills in 14 days, clickable spending/income donuts, and 6-month trend bars.</td></tr>
+          <tr><td><span class="tag a">Folders &amp; Log</span></td><td><code>#folders</code></td><td>Interactive folder grid with budget bars, custom folder editor, search, payment method filter, date-range filter, sort, bulk select/move/delete with Undo, duplicate entry, and bank CSV import.</td></tr>
+          <tr><td><span class="tag a">Groceries</span></td><td><code>#groceries</code></td><td>Unit-price book across stores, Open Food Facts barcode/name search, cheapest-store badges, BLS benchmark deltas, plus an interactive shopping basket that converts straight into a Groceries transaction.</td></tr>
+          <tr><td><span class="tag a">Gas &amp; Fuel</span></td><td><code>#gas</code></td><td>Fill-up logger (gallons, odometer, grade), automatic <code>$/gal</code>, MPG, cost-per-mile, station leaderboard, and dual-line pump price chart overlaid against EIA U.S. and Gulf Coast averages.</td></tr>
+          <tr><td><span class="tag a">Income &amp; Subs</span></td><td><code>#recurring</code></td><td>Income stream run-rates, upcoming renewal timeline (overdue / due soon / later), normalized monthly equivalents, pause/resume, one-click Post cycle, and live currency converter.</td></tr>
+          <tr><td><span class="tag a">Analytics &amp; Splits</span></td><td><code>#analytics</code></td><td>Spending velocity vs. budget pace, budget-vs-actual bars, top merchants leaderboard, Mon–Sun weekday spend bars, 6-month net surplus/deficit bars, and minimal-transfer group split calculator with copyable summary.</td></tr>
+          <tr><td><span class="tag a">Settings</span></td><td><code>#settings</code></td><td>Monthly income goal, expense cap, gas benchmark region, default currency, theme (dark/light/system), local storage &amp; sync diagnostics, JSON/CSV exports, and confirmed reset.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="apis">
+      <h2>Live APIs and price benchmarks</h2>
+      <p class="sub">Every external source is free, keyless, and stamped with its exact date and provenance.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Source</th><th>How it runs</th><th>Provenance rule</th></tr></thead>
+        <tbody>
+          <tr><td>FRED public CSVs (BLS &amp; EIA)</td><td>GitHub Action fetches 21 series twice weekly into <code>public/data/benchmarks.json</code>.</td><td>Shows exact <code>latestDate</code> and marks <code>staleFallback</code> if a series ever misses an update.</td></tr>
+          <tr><td><code>api.frankfurter.dev</code></td><td>Live browser request for ECB FX rates, cached in <code>localStorage</code> for 6 hours.</td><td>Offline falls back to cached rates stamped <code>(cached)</code>. Each foreign transaction stores its USD snapshot immutably.</td></tr>
+          <tr><td>Open Food Facts</td><td>On-demand barcode or text search in the Groceries tab.</td><td>Parses package size (e.g. <code>2 x 16 oz</code>, <code>1.5 L</code>) into normalized unit prices.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="eq">unit_price = price_paid / convert(quantity, entry_unit → compare_unit)</div>
+      <div class="eq">MPG = (odometer_current − odometer_previous) / gallons_filled</div>
+      <div class="eq">savings_rate = (income_usd − expense_usd) / income_usd × 100</div>
+    </section>
+
+    <section id="storage">
+      <h2>Storage and sync</h2>
+      <p>Ledger writes every edit immediately to <code>localStorage</code> under <code>harsh-ledger-vault-v1</code> (explicitly warning if storage is full or blocked rather than dropping writes silently). Signing in with Google connects to the shared <code>pickledgerpro</code> owner vault under <code>ledger_users/{vaultId}/{store}/{recordId}</code> across <code>transactions</code>, <code>folders</code>, <code>priceBook</code>, <code>recurring</code>, <code>incomeStreams</code>, <code>splits</code>, and <code>meta</code>.</p>
+      <div class="note"><b>Tombstone deletions &amp; LWW</b><p>Deletes write <code>deleted: true</code> tombstones with monotonically advancing <code>updatedAtMs</code> so removed entries never reappear from another offline device.</p></div>
+      <div class="note warn"><b>iPhone Home Screen note</b><p>Each standalone icon keeps separate browser storage. Download a JSON backup first when moving to a Home Screen icon, or open Ledger from the shared <a href="/apps/">Apps page</a> icon.</p></div>
+    </section>
+
+    <section id="faq">
+      <h2>Limits and FAQ</h2>
+      <details class="faq"><summary>Does Ledger connect to my bank automatically?</summary><p>No — keeping it free and private means no third-party bank aggregators. Drop or paste any CSV statement into Folders &amp; Log; duplicate entries are skipped automatically.</p></details>
+      <details class="faq"><summary>If I change a currency rate today, do past entries change?</summary><p>No. Every foreign-currency transaction stores its own <code>amountUsd</code> and <code>fxRateSnapshot</code> at entry time so history never drifts.</p></details>
+      <details class="faq"><summary>How are group split settlements calculated?</summary><p>Balances are netted per member, then debtors are greedily matched to creditors so the minimum number of transfers clears the group.</p></details>
+      <details class="faq"><summary>Can another Google account sync to my vault?</summary><p>No. Only verified accounts listed in <code>owner_vault_members</code> can read or write cloud records; everyone else stays local-first in their own browser.</p></details>
+    </section>
+
+  </main>
+</div>
+<footer><div class="in">
+  <span>Ledger · harsh.bet</span>
+  <a href="../">Back to Ledger</a>
+  <a href="/documentation/">All apps help</a>
+  <a href="https://github.com/Harsh4873/ledger">Source on GitHub</a>
+</div></footer>
+<script>
+(function(){
+  var nav=document.querySelector('nav.toc details'),secs=[].slice.call(document.querySelectorAll('main section[id]'));
+  secs.forEach(function(s,i){
+    var h=s.querySelector('h2');if(!h)return;
+    var n=document.createElement('span');n.className='n';n.textContent=String(i+1).padStart(2,'0');h.prepend(n);
+    var a=document.createElement('a');a.href='#'+s.id;a.textContent=h.textContent.replace(/^\d+/,'').trim();nav.appendChild(a);
+  });
+  if(matchMedia('(max-width:900px)').matches)nav.open=false;
+  nav.addEventListener('click',function(e){if(e.target.tagName==='A'&&matchMedia('(max-width:900px)').matches)nav.open=false});
+  var links=[].slice.call(nav.querySelectorAll('a'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});
+    secs.forEach(function(s){io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>

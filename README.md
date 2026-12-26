@@ -4,9 +4,13 @@ Private, local-first personal cashflow, spending folders, grocery unit-price boo
 
 ## Features
 
-- **Interactive folders & budgets:** Pre-built expense folders (Groceries, Restaurants, Gas & Fuel, Services & Subs, Rent & Utilities, Campus & School, Travel & Rides, Health & Gym, Sports & Fun, Shopping & Other) and income streams (Assistantship, Internship / Work, Paid Studies, Scholarships & Aid, Refunds & Cashback, Other Income), plus custom folders.
-- **Visual analytics:** Clickable spending/income donut charts (click a slice to drill into the folder), 6-month income vs. expense bar chart, budget vs. actual bars, and cumulative spending velocity vs. target pace.
-- **Grocery price book & gas tracker:** Compare normalized unit prices (`$/oz`, `$/lb`, `$/doz`, `$/gal`, etc.) across stores, look up real packaged products/barcodes via Open Food Facts, and log gas fill-ups with automatic `$/gal` and MPG tracking.
+Seven hash-routed tabs (`#overview`, `#folders`, `#groceries`, `#gas`, `#recurring`, `#analytics`, `#settings`) plus documentation at `https://harsh.bet/ledger/documentation/`:
+
+- **Interactive folders & budgets:** Pre-built expense folders (Groceries, Restaurants, Gas & Fuel, Services & Subs, Rent & Utilities, Campus & School, Travel & Rides, Health & Gym, Sports & Fun, Shopping & Other) and income streams (Assistantship, Internship / Work, Paid Studies, Scholarships & Aid, Refunds & Cashback, Other Income), plus custom folders, budget alerts (≥80%), daily burn, and safe-to-spend KPIs.
+- **Ledger & quick entry:** Multi-facet search/method/sort/kind/folder filters, bulk select/move/delete with Undo, duplicate entry, and quick-paste receipts import.
+- **Visual analytics:** Clickable spending/income donut charts (click a slice to drill into the folder), 6-month income vs. expense bars, net surplus/deficit trend, budget vs. actual bars, weekday spending chart, top merchants, and cumulative velocity pace.
+- **Grocery price book & shopping basket:** Compare normalized unit prices (`$/oz`, `$/lb`, `$/doz`, `$/gal`, etc.) across stores, look up real packaged products/barcodes via Open Food Facts, export price-book CSV, and post shopping baskets straight into Groceries.
+- **Dedicated Gas & Fuel tab:** Station leaderboard, dual-line EIA benchmark chart, fuel grade logging, automatic `$/gal`, MPG, and `$/mi`.
 - **Free, keyless price & FX data:**
   - Official **BLS & EIA retail benchmarks** fetched twice weekly by GitHub Actions into `public/data/benchmarks.json` from FRED public CSVs (zero API keys, zero CORS issues).
   - Live **ECB exchange rates** via `https://api.frankfurter.dev/v1/latest?base=USD` with local caching and stale labeling when offline.

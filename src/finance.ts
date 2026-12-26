@@ -559,3 +559,119 @@ export function computeMonthlyTotals(recurring: RecurringItem[]): {
     incomeYearly: Math.round(incomeMonthly * 12 * 100) / 100,
   };
 }
+
+export function computeWeekdayTotals(transactions: Transaction[]): Array<{ day: string; total: number; count: number }> {
+  const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const buckets = names.map((day) => ({ day, total: 0, count: 0 }));
+  for (const t of transactions) {
+    if (t.kind !== 'expense') continue;
+    const dt = new Date(`${t.date}T12:00:00`);
+    if (Number.isNaN(dt.getTime())) continue;
+    const idx = dt.getDay();
+    buckets[idx].total += t.amountUsd;
+    buckets[idx].count += 1;
+  }
+  // Order Mon–Sun
+  return [...buckets.slice(1), buckets[0]].map((b) => ({ ...b, total: Math.round(b.total * 100) / 100 }));
+}
+
+export function computeTopMerchants(transactions: Transaction[], limit = 8): Array<{ merchant: string; total: number; count: number; avg: number }> {
+  const map = new Map<string, { merchant: string; total: number; count: number }>();
+  for (const t of transactions) {
+    if (t.kind !== 'expense') continue;
+    const key = t.merchant.trim().toLowerCase() || 'unknown';
+    const cur = map.get(key) ?? { merchant: t.merchant.trim() || 'Unknown', total: 0, count: 0 };
+    cur.total += t.amountUsd;
+    cur.count += 1;
+    map.set(key, cur);
+  }
+  return [...map.values()]
+    .map((m) => ({ ...m, total: Math.round(m.total * 100) / 100, avg: Math.round((m.total / m.count) * 100) / 100 }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, limit);
+}
+
+export function computeStationLeaderboard(stats: GasFillUpStat[]): Array<{ station: string; avgPrice: number; visits: number; totalGallons: number; totalSpent: number }> {
+  const map = new Map<string, { station: string; totalGal: number; totalSpent: number; visits: number }>();
+  for (const g of stats) {
+    const k = g.station.trim().toLowerCase();
+    const cur = map.get(k) ?? { station: g.station.trim(), totalGal: 0, totalSpent: 0, visits: 0 };
+    cur.totalGal += g.gallons;
+    cur.totalSpent += g.totalUsd;
+    cur.visits += 1;
+    map.set(k, cur);
+  }
+  return [...map.values()]
+    .map((s) => ({
+      station: s.station,
+      avgPrice: s.totalGal > 0 ? s.totalSpent / s.totalGal : 0,
+      visits: s.visits,
+      totalGallons: Math.round(s.totalGal * 100) / 100,
+      totalSpent: Math.round(s.totalSpent * 100) / 100,
+    }))
+    .sort((a, b) => a.avgPrice - b.avgPrice);
+}
+
+export function computeDailyBurn(transactions: Transaction[], monthKey: string): { dailyAvg: number; projectedMonth: number; daysElapsed: number; daysInMonth: number } {
+  const [y, m] = monthKey.split('-').map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const today = new Date();
+  const isCurrent = today.getFullYear() === y && today.getMonth() + 1 === m;
+  const daysElapsed = isCurrent ? Math.max(1, today.getDate()) : daysInMonth;
+  const expense = transactions
+    .filter((t) => t.kind === 'expense' && t.date.startsWith(monthKey))
+    .reduce((s, t) => s + t.amountUsd, 0);
+  const dailyAvg = expense / daysElapsed;
+  return {
+    dailyAvg: Math.round(dailyAvg * 100) / 100,
+    projectedMonth: Math.round(dailyAvg * daysInMonth * 100) / 100,
+    daysElapsed,
+    daysInMonth,
+  };
+}
+
+export function exportPriceBookCsv(items: PriceBookItem[]): string {
+  const esc = (v: string | number | undefined) => {
+    const s = String(v ?? '');
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const rows: string[] = [['item', 'brand', 'category', 'compare_unit', 'date', 'store', 'price_paid', 'quantity', 'unit', 'unit_price'].join(',')];
+  for (const item of items) {
+    for (const o of item.observations) {
+      rows.push([item.name, item.brand, item.category, item.compareUnit, o.date, o.store, o.price.toFixed(2), o.quantity, o.unit, o.unitPrice.toFixed(4)].map(esc).join(','));
+    }
+  }
+  return rows.join('\n');
+}
+
+export function parseQuickReceiptText(raw: string, folders: Folder[]): Array<Omit<Transaction, 'id' | 'createdAtMs'>> {
+  const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const today = todayIsoDate();
+  const out: Array<Omit<Transaction, 'id' | 'createdAtMs'>> = [];
+  for (const line of lines) {
+    // e.g. "H-E-B 64.25", "Shell $38.40 2026-12-20", "+1850 Stipend"
+    const dateMatch = line.match(/(\d{4}-\d{2}-\d{2})/);
+    const date = dateMatch ? dateMatch[1] : today;
+    const withoutDate = dateMatch ? line.replace(dateMatch[0], ' ') : line;
+    const amtMatch = withoutDate.match(/([+-]?)\s*\$?\s*(\d+(?:\.\d{1,2})?)/);
+    if (!amtMatch) continue;
+    const isIncome = amtMatch[1] === '+';
+    const amount = Number(amtMatch[2]);
+    if (!Number.isFinite(amount) || amount <= 0) continue;
+    const merchant = withoutDate.replace(amtMatch[0], ' ').replace(/\s+/g, ' ').trim() || 'Receipt entry';
+    const kind: 'expense' | 'income' = isIncome ? 'income' : 'expense';
+    out.push({
+      date,
+      kind,
+      amount,
+      currency: 'USD',
+      amountUsd: amount,
+      folderId: guessFolderId(merchant, kind, folders),
+      merchant,
+      note: 'Quick-added from text',
+      paymentMethod: 'card',
+      tags: ['quick-add'],
+    });
+  }
+  return out;
+}
