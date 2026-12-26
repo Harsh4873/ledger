@@ -240,4 +240,14 @@ describe('noticing a saved sign-in', () => {
     storage.setItem('firebase:authUser:key:harsh-bet-owner-vault-v1', '{}');
     expect(hasSession(storage)).toBe(true);
   });
+
+  it('counts nobody when the browser blocks storage', () => {
+    const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('denied'); }, configurable: true });
+    try {
+      expect(hasSession()).toBe(false);
+    } finally {
+      if (before) Object.defineProperty(globalThis, 'localStorage', before); else Reflect.deleteProperty(globalThis, 'localStorage');
+    }
+  });
 });
