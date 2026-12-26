@@ -1,33 +1,48 @@
-export type FolderKind = 'expense' | 'income';
+export type Kind = 'expense' | 'income';
 
 export interface Folder {
   id: string;
   name: string;
-  kind: FolderKind;
+  kind: Kind;
   color: string;
   icon: string;
+  /** Monthly budget for spending folders, monthly goal for income folders. 0 means none. */
   monthlyBudget: number;
   order: number;
+  hidden?: boolean;
 }
 
 export type PaymentMethod = 'card' | 'debit' | 'cash' | 'zelle' | 'venmo' | 'ach' | 'other';
 
-export interface Transaction {
+export type FuelGrade = '87' | '89' | '93' | 'ev';
+
+/** One amount spent or received. Saved in the `transactions` store. */
+export interface Entry {
   id: string;
-  date: string; // YYYY-MM-DD
-  kind: FolderKind;
-  amount: number; // Original currency positive number
-  currency: string; // e.g., USD
-  amountUsd: number; // Stored USD snapshot at entry time
+  /** YYYY-MM-DD */
+  date: string;
+  kind: Kind;
+  /** Always positive, in `currency`. */
+  amount: number;
+  currency: string;
+  /** The amount in dollars, fixed when the entry was saved. Every total uses this one. */
+  amountUsd: number;
+  /** Units of `currency` for one dollar when the entry was saved. */
   fxRateSnapshot?: number;
   folderId: string;
   merchant: string;
   note: string;
   paymentMethod: PaymentMethod;
   tags: string[];
-  gallons?: number; // For gas fill-ups
-  odometer?: number; // Optional odometer for MPG
-  fuelGrade?: '87' | '89' | '93' | 'ev';
+  gallons?: number;
+  odometer?: number;
+  fuelGrade?: FuelGrade;
+  /** The tank wasn't filled to the top, so miles per gallon waits for the next full one. */
+  partialFill?: boolean;
+  /** An earlier fill-up was never logged, so the miles since then can't be used. */
+  skippedFill?: boolean;
+  /** The bill this entry paid. */
+  billId?: string;
   isDemo?: boolean;
   createdAtMs: number;
 }
@@ -38,10 +53,13 @@ export interface PriceObservation {
   id: string;
   date: string;
   store: string;
+  /** What the whole package cost. */
   price: number;
+  /** How much was in the package. */
   quantity: number;
   unit: PriceUnit;
-  unitPrice: number; // normalized per display unit
+  /** Price per compare unit when it was saved. Kept for older versions; the app works it out again. */
+  unitPrice: number;
   note?: string;
 }
 
@@ -51,22 +69,29 @@ export interface PriceBookItem {
   brand: string;
   category: string;
   barcode?: string;
-  benchmarkKey?: string; // maps to FRED series key (eggs, milk, bread, etc.)
+  /** Key of a public average price, such as `eggs`. */
+  benchmarkKey?: string;
   compareUnit: PriceUnit;
   observations: PriceObservation[];
   isDemo?: boolean;
 }
 
-export type BillingCadence = 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly';
+export type Cadence = 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'halfyear' | 'yearly';
 
-export interface RecurringItem {
+/** A bill, or money that arrives on a schedule. Saved in the `recurring` store. */
+export interface Bill {
   id: string;
   name: string;
-  kind: FolderKind;
+  kind: Kind;
   folderId: string;
   amount: number;
-  cadence: BillingCadence;
-  nextDueDate: string; // YYYY-MM-DD
+  cadence: Cadence;
+  nextDueDate: string;
+  /** The day of the month it is due, so a bill due on the 31st goes back to the 31st after a short month. */
+  dueDay?: number;
+  /** The amount changes each time, so the app asks for it. */
+  varies?: boolean;
+  paymentMethod?: PaymentMethod;
   active: boolean;
   note?: string;
   isDemo?: boolean;
@@ -79,44 +104,64 @@ export interface SplitExpense {
   amount: number;
   paidBy: string;
   participants: string[];
+  /** Exact amounts per person when it wasn't shared equally. */
+  shares?: Record<string, number>;
+  /** One person paying another back. `participants` holds the person who got the money. */
+  payment?: boolean;
 }
 
 export interface SplitGroup {
   id: string;
   name: string;
   members: string[];
-  expenses: SplitGroupExpense[];
+  /** Which member is the person using the app. */
+  me?: string;
+  expenses: SplitExpense[];
   isDemo?: boolean;
 }
 
-export type SplitGroupExpense = SplitExpense;
-
-export interface BasketItem {
+export interface ListItem {
   id: string;
+  /** The price book item it stands for. */
   itemId?: string;
   name: string;
   store: string;
+  /** Price of one package. 0 when it isn't known. */
   estimatedPrice: number;
   qty: number;
   checked: boolean;
 }
 
-export interface LedgerMeta {
+export type GasRegion = 'gas_us' | 'gas_east' | 'gas_midwest' | 'gas_gulf' | 'gas_mountain' | 'gas_west';
+
+export interface Settings {
   id: 'settings';
   theme: 'dark' | 'light' | 'system';
   defaultCurrency: string;
-  gasBenchmarkKey: 'gas_us' | 'gas_gulf';
+  gasBenchmarkKey: GasRegion;
+  /** 0 means no goal. */
   monthlyIncomeGoal: number;
+  /** 0 means no limit. */
   monthlyExpenseCap: number;
-  basket?: BasketItem[];
+  paymentMethod?: PaymentMethod;
+  /** Names the owner said are not bills. */
+  notBills?: string[];
+  /** Where older versions kept the shopping list. */
+  basket?: ListItem[];
 }
 
-export interface BenchmarkPoint {
+export interface ShoppingList {
+  id: 'shopping';
+  items: ListItem[];
+}
+
+export interface AveragePoint {
   date: string;
   value: number;
 }
 
-export interface BenchmarkSeries {
+/** A public average price or price index. */
+export interface AverageSeries {
   id: string;
   key: string;
   label: string;
@@ -126,43 +171,21 @@ export interface BenchmarkSeries {
   source: string;
   latestValue: number;
   latestDate: string;
-  previousValue: number | null;
-  previousDate: string | null;
-  delta: number | null;
-  deltaPct: number | null;
   yoyPct: number | null;
   sourceUrl: string;
-  history: BenchmarkPoint[];
+  history: AveragePoint[];
   staleFallback: boolean;
 }
 
-export interface BenchmarksPayload {
+export interface Averages {
   schemaVersion: number;
   generatedAt: string;
   provider: string;
   partial: boolean;
-  series: BenchmarkSeries[];
+  series: AverageSeries[];
 }
 
-export interface FxRatesPayload {
-  base: string;
-  date: string;
-  fetchedAt: string;
-  rates: Record<string, number>;
-  stale: boolean;
-}
-
-export interface ProductLookupResult {
-  barcode: string;
-  name: string;
-  brand: string;
-  quantityText: string;
-  parsedQuantity?: number;
-  parsedUnit?: PriceUnit;
-  imageUrl?: string;
-}
-
-export type LedgerStoreName =
+export type StoreName =
   | 'transactions'
   | 'folders'
   | 'priceBook'
@@ -170,5 +193,3 @@ export type LedgerStoreName =
   | 'incomeStreams'
   | 'splits'
   | 'meta';
-
-export type LedgerTab = 'overview' | 'transactions' | 'groceries' | 'gas' | 'recurring' | 'analytics' | 'settings';

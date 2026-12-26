@@ -1,329 +1,193 @@
 #!/usr/bin/env python3
-"""Fetch official BLS, EIA, and CPI benchmark series from FRED CSV endpoints."""
+"""Refresh the public average prices Ledger compares against.
+
+Gas comes from the Energy Information Administration, by region and week. Groceries, electricity
+and price indexes come from the Bureau of Labor Statistics through FRED, by month.
+"""
 
 from __future__ import annotations
 
 import csv
+import html
 import io
 import json
+import re
+import subprocess
 import sys
-import urllib.request
-from datetime import datetime, timezone
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-SERIES: list[dict[str, str]] = [
-    {
-        "id": "GASREGW",
-        "key": "gas_us",
-        "label": "Regular Gas (U.S. avg)",
-        "group": "gas",
-        "unit": "gal",
-        "unitLabel": "/ gal",
-        "source": "EIA via FRED",
-    },
-    {
-        "id": "GASREGCOVW",
-        "key": "gas_gulf",
-        "label": "Regular Gas (Gulf Coast)",
-        "group": "gas",
-        "unit": "gal",
-        "unitLabel": "/ gal",
-        "source": "EIA via FRED",
-    },
-    {
-        "id": "APU000072610",
-        "key": "electricity",
-        "label": "Electricity (U.S. avg)",
-        "group": "utility",
-        "unit": "kwh",
-        "unitLabel": "/ kWh",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000708111",
-        "key": "eggs",
-        "label": "Eggs, Grade A Large",
-        "group": "grocery",
-        "unit": "doz",
-        "unitLabel": "/ dozen",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000709112",
-        "key": "milk",
-        "label": "Whole Milk",
-        "group": "grocery",
-        "unit": "gal",
-        "unitLabel": "/ gal",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000702111",
-        "key": "bread",
-        "label": "White Pan Bread",
-        "group": "grocery",
-        "unit": "lb",
-        "unitLabel": "/ lb",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000701111",
-        "key": "flour",
-        "label": "All-Purpose Flour",
-        "group": "grocery",
-        "unit": "lb",
-        "unitLabel": "/ lb",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000710212",
-        "key": "cheese",
-        "label": "Cheddar Cheese",
-        "group": "grocery",
-        "unit": "lb",
-        "unitLabel": "/ lb",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000711211",
-        "key": "bananas",
-        "label": "Bananas",
-        "group": "grocery",
-        "unit": "lb",
-        "unitLabel": "/ lb",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000712112",
-        "key": "potatoes",
-        "label": "White Potatoes",
-        "group": "grocery",
-        "unit": "lb",
-        "unitLabel": "/ lb",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000712311",
-        "key": "tomatoes",
-        "label": "Tomatoes",
-        "group": "grocery",
-        "unit": "lb",
-        "unitLabel": "/ lb",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000717311",
-        "key": "coffee",
-        "label": "Ground Coffee",
-        "group": "grocery",
-        "unit": "lb",
-        "unitLabel": "/ lb",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000715211",
-        "key": "sugar",
-        "label": "White Sugar",
-        "group": "grocery",
-        "unit": "lb",
-        "unitLabel": "/ lb",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000701312",
-        "key": "rice",
-        "label": "Long-Grain White Rice",
-        "group": "grocery",
-        "unit": "lb",
-        "unitLabel": "/ lb",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000701322",
-        "key": "pasta",
-        "label": "Spaghetti & Macaroni",
-        "group": "grocery",
-        "unit": "lb",
-        "unitLabel": "/ lb",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000714233",
-        "key": "beans",
-        "label": "Dried Beans",
-        "group": "grocery",
-        "unit": "lb",
-        "unitLabel": "/ lb",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "APU0000711311",
-        "key": "oranges",
-        "label": "Navel Oranges",
-        "group": "grocery",
-        "unit": "lb",
-        "unitLabel": "/ lb",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "CUSR0000SAF11",
-        "key": "cpi_food_home",
-        "label": "CPI: Food at Home",
-        "group": "index",
-        "unit": "index",
-        "unitLabel": "index",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "CUSR0000SEFV",
-        "key": "cpi_food_away",
-        "label": "CPI: Food Away from Home",
-        "group": "index",
-        "unit": "index",
-        "unitLabel": "index",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "CUSR0000SETB01",
-        "key": "cpi_gas",
-        "label": "CPI: Gasoline",
-        "group": "index",
-        "unit": "index",
-        "unitLabel": "index",
-        "source": "BLS via FRED",
-    },
-    {
-        "id": "CUSR0000SEHF01",
-        "key": "cpi_electricity",
-        "label": "CPI: Electricity",
-        "group": "index",
-        "unit": "index",
-        "unitLabel": "index",
-        "source": "BLS via FRED",
-    },
+EIA = "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s={id}&f=W"
+FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}"
+FRED_PAGE = "https://fred.stlouisfed.org/series/{id}"
+
+# Two years, plus a little so the first year-over-year change has something to look back at.
+WEEKS = 110
+MONTHS = 25
+
+
+def gas(series_id: str, key: str, label: str) -> dict[str, str]:
+    return {"id": series_id, "key": key, "label": label, "group": "gas", "unit": "gal", "unitLabel": "/ gal", "source": "EIA"}
+
+
+def grocery(series_id: str, key: str, label: str, unit: str = "lb") -> dict[str, str]:
+    names = {"lb": "/ lb", "gal": "/ gal", "doz": "/ dozen"}
+    return {"id": series_id, "key": key, "label": label, "group": "grocery", "unit": unit, "unitLabel": names[unit], "source": "BLS via FRED"}
+
+
+def index(series_id: str, key: str, label: str) -> dict[str, str]:
+    return {"id": series_id, "key": key, "label": label, "group": "index", "unit": "index", "unitLabel": "index", "source": "BLS via FRED"}
+
+
+SERIES = [
+    gas("EMM_EPMR_PTE_NUS_DPG", "gas_us", "Regular gas, US average"),
+    gas("EMM_EPMR_PTE_R10_DPG", "gas_east", "Regular gas, East Coast"),
+    gas("EMM_EPMR_PTE_R20_DPG", "gas_midwest", "Regular gas, Midwest"),
+    gas("EMM_EPMR_PTE_R30_DPG", "gas_gulf", "Regular gas, Gulf Coast"),
+    gas("EMM_EPMR_PTE_R40_DPG", "gas_mountain", "Regular gas, Rocky Mountains"),
+    gas("EMM_EPMR_PTE_R50_DPG", "gas_west", "Regular gas, West Coast"),
+    {"id": "APU000072610", "key": "electricity", "label": "Electricity", "group": "utility", "unit": "kwh", "unitLabel": "/ kWh", "source": "BLS via FRED"},
+    grocery("APU0000708111", "eggs", "Eggs, grade A, large", "doz"),
+    grocery("APU0000709112", "milk", "Whole milk", "gal"),
+    grocery("APU0000702111", "bread", "White bread"),
+    grocery("APU0000701111", "flour", "All-purpose flour"),
+    grocery("APU0000710212", "cheese", "Cheddar cheese"),
+    grocery("APU0000711211", "bananas", "Bananas"),
+    grocery("APU0000712112", "potatoes", "White potatoes"),
+    grocery("APU0000712311", "tomatoes", "Tomatoes"),
+    grocery("APU0000717311", "coffee", "Ground coffee"),
+    grocery("APU0000715211", "sugar", "White sugar"),
+    grocery("APU0000701312", "rice", "Long-grain white rice"),
+    grocery("APU0000701322", "pasta", "Spaghetti and macaroni"),
+    grocery("APU0000714233", "beans", "Dried beans"),
+    grocery("APU0000711311", "oranges", "Navel oranges"),
+    index("CUSR0000SAF11", "cpi_food_home", "Price index: food at home"),
+    index("CUSR0000SEFV", "cpi_food_away", "Price index: eating out"),
+    index("CUSR0000SETB01", "cpi_gas", "Price index: gasoline"),
+    index("CUSR0000SEHF01", "cpi_electricity", "Price index: electricity"),
 ]
 
+Point = dict[str, Any]
 
-def fetch_series(series_id: str) -> list[dict[str, Any]]:
-    import subprocess
-    from datetime import timedelta
 
-    start_date = (datetime.now(timezone.utc) - timedelta(days=800)).strftime("%Y-%m-%d")
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_date}"
-    try:
-        proc = subprocess.run(
-            ["curl", "-sS", "-m", "20", "-L", "-H", "Accept: text/csv", url],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        raw = proc.stdout
-    except Exception:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "text/csv"})
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            raw = resp.read().decode("utf-8", errors="replace")
+def download(url: str) -> str:
+    result = subprocess.run(
+        ["curl", "-sSfL", "--max-time", "30", "--retry", "3", "--retry-delay", "3", url],
+        capture_output=True, text=True, errors="replace", check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip() or f"curl stopped with {result.returncode}")
+    return result.stdout
 
-    rows: list[dict[str, Any]] = []
-    reader = csv.reader(io.StringIO(raw))
-    next(reader, None)
-    for parts in reader:
-        if len(parts) < 2:
-            continue
-        date_str, val_str = parts[0].strip(), parts[1].strip()
-        if not date_str or not val_str or val_str == ".":
+
+def read_eia(page: str) -> list[Point]:
+    """Each row names a month, then lists the week as MM/DD followed by its price."""
+    words = html.unescape(re.sub(r"<[^>]+>", " ", page)).split()
+    points: list[Point] = []
+    year = 0
+    day: tuple[int, int] | None = None
+    for word in words:
+        if re.fullmatch(r"\d{4}-[A-Z][a-z]{2}", word):
+            year = int(word[:4])
+        elif re.fullmatch(r"\d{2}/\d{2}", word):
+            day = (int(word[:2]), int(word[3:]))
+        elif day and year and re.fullmatch(r"\d+\.\d+", word):
+            points.append({"date": date(year, *day).isoformat(), "value": float(word)})
+            day = None
+    return points
+
+
+def read_fred(text: str) -> list[Point]:
+    points: list[Point] = []
+    for row in list(csv.reader(io.StringIO(text)))[1:]:
+        # A month that was never published is an empty cell or a dot.
+        if len(row) < 2 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", row[0].strip()):
             continue
         try:
-            value = float(val_str)
+            points.append({"date": row[0].strip(), "value": round(float(row[1]), 4)})
         except ValueError:
             continue
-        rows.append({"date": date_str, "value": round(value, 4)})
-    return rows
+    return points
+
+
+def year_change(points: list[Point], weekly: bool) -> float | None:
+    """Change from the same time last year, matched by date because some months are missing."""
+    latest = points[-1]
+    now = date.fromisoformat(latest["date"])
+    target = now - timedelta(days=364) if weekly else now.replace(year=now.year - 1)
+    slack = 4 if weekly else 0
+    for point in points:
+        if abs((date.fromisoformat(point["date"]) - target).days) <= slack and point["value"] > 0:
+            return round((latest["value"] / point["value"] - 1) * 100, 2)
+    return None
+
+
+def fetch(meta: dict[str, str]) -> dict[str, Any]:
+    weekly = meta["group"] == "gas"
+    if weekly:
+        url = EIA.format(id=meta["id"])
+        points = read_eia(download(url))
+        if any(not 0.5 < point["value"] < 20 for point in points[-WEEKS:]):
+            raise RuntimeError("a price is out of range")
+    else:
+        start = (datetime.now(timezone.utc) - timedelta(days=31 * (MONTHS + 5))).strftime("%Y-%m-%d")
+        url = FRED_PAGE.format(id=meta["id"])
+        points = read_fred(download(FRED.format(id=meta["id"], start=start)))
+    if len(points) < 12:
+        raise RuntimeError(f"only {len(points)} prices came back")
+    history = points[-WEEKS:] if weekly else points[-MONTHS:]
+    return {
+        **meta,
+        "latestValue": history[-1]["value"],
+        "latestDate": history[-1]["date"],
+        "yoyPct": year_change(history, weekly),
+        "sourceUrl": url,
+        "history": history,
+        "staleFallback": False,
+    }
 
 
 def main() -> int:
-    root = Path(__file__).resolve().parents[1]
-    out_path = root / "public" / "data" / "benchmarks.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out = Path(__file__).resolve().parents[1] / "public" / "data" / "benchmarks.json"
+    try:
+        saved = {item["id"]: item for item in json.loads(out.read_text(encoding="utf-8"))["series"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        saved = {}
 
-    existing: dict[str, Any] = {}
-    if out_path.is_file():
+    def attempt(meta: dict[str, str]) -> tuple[dict[str, Any] | None, str | None]:
         try:
-            prev = json.loads(out_path.read_text(encoding="utf-8"))
-            for item in prev.get("series", []):
-                if isinstance(item, dict) and item.get("id"):
-                    existing[item["id"]] = item
-        except json.JSONDecodeError:
-            existing = {}
+            return fetch(meta), None
+        except Exception as error:  # noqa: BLE001 - one bad series shouldn't stop the rest
+            old = saved.get(meta["id"])
+            return ({**old, "staleFallback": True} if old else None), str(error)
 
-    results: list[dict[str, Any]] = []
-    failures: list[str] = []
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(attempt, SERIES))
 
-    for meta in SERIES:
-        sid = meta["id"]
-        try:
-            points = fetch_series(sid)
-            if not points:
-                raise RuntimeError("No valid data points returned")
-            history = points[-18:] if meta["group"] == "gas" else points[-13:]
-            latest = history[-1]
-            prev = history[-2] if len(history) >= 2 else None
-            yoy = None
-            if len(points) >= 13 and meta["group"] != "gas":
-                yoy_pt = points[-13]
-                if yoy_pt["value"] > 0:
-                    yoy = round((latest["value"] - yoy_pt["value"]) / yoy_pt["value"] * 100, 2)
-            elif len(points) >= 53 and meta["group"] == "gas":
-                yoy_pt = points[-53]
-                if yoy_pt["value"] > 0:
-                    yoy = round((latest["value"] - yoy_pt["value"]) / yoy_pt["value"] * 100, 2)
-
-            delta = round(latest["value"] - prev["value"], 4) if prev else None
-            delta_pct = (
-                round((latest["value"] - prev["value"]) / prev["value"] * 100, 2)
-                if prev and prev["value"] > 0
-                else None
-            )
-
-            results.append(
-                {
-                    **meta,
-                    "latestValue": latest["value"],
-                    "latestDate": latest["date"],
-                    "previousValue": prev["value"] if prev else None,
-                    "previousDate": prev["date"] if prev else None,
-                    "delta": delta,
-                    "deltaPct": delta_pct,
-                    "yoyPct": yoy,
-                    "sourceUrl": f"https://fred.stlouisfed.org/series/{sid}",
-                    "history": history,
-                    "staleFallback": False,
-                }
-            )
-            print(f"OK {sid}: {latest['value']} ({latest['date']})")
-        except Exception as exc:
-            failures.append(f"{sid}: {exc}")
-            if sid in existing:
-                fallback = dict(existing[sid])
-                fallback["staleFallback"] = True
-                results.append(fallback)
-                print(f"FALLBACK {sid}: {exc}", file=sys.stderr)
-            else:
-                print(f"FAIL {sid}: {exc}", file=sys.stderr)
-
-    if not results:
-        print("No benchmark series available.", file=sys.stderr)
+    series = [item for item, _ in results if item]
+    failed = [f"{meta['key']}: {error}" for meta, (_, error) in zip(SERIES, results) if error]
+    for problem in failed:
+        print(f"Kept the last saved price for {problem}", file=sys.stderr)
+    if len(failed) == len(SERIES):
+        print("Nothing could be downloaded.", file=sys.stderr)
         return 1
+    if series == list(saved.values()):
+        print("No new prices.")
+        return 0
 
-    payload = {
-        "schemaVersion": 1,
-        "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "provider": "FRED (BLS & EIA public series)",
-        "partial": len(failures) > 0,
-        "series": results,
-    }
-    out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {len(results)} series to {out_path}")
+    lines = ",\n    ".join(json.dumps(item, separators=(",", ":")) for item in series)
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out.write_text(
+        '{\n  "schemaVersion": 1,\n'
+        f'  "generatedAt": "{stamp}",\n'
+        '  "provider": "EIA, and BLS through FRED",\n'
+        f'  "partial": {json.dumps(bool(failed))},\n'
+        f'  "series": [\n    {lines}\n  ]\n}}\n',
+        encoding="utf-8",
+    )
+    print(f"Saved {len(series)} series.")
     return 0
 
 

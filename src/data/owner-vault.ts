@@ -21,49 +21,28 @@ export function parseOwnerVaultMembership(value: unknown): OwnerVaultMembership 
   if (!value || typeof value !== 'object') return null;
   const candidate = value as Record<string, unknown>;
   if (candidate.schemaVersion !== OWNER_VAULT_SCHEMA_VERSION) return null;
-  const status = candidate.status === 'active' || candidate.status === 'migrating'
-    ? candidate.status
-    : null;
+  const status = candidate.status === 'active' || candidate.status === 'migrating' ? candidate.status : null;
   if (!status) return null;
-  if (typeof candidate.vaultId !== 'string' || !/^[A-Za-z0-9_-]{12,128}$/.test(candidate.vaultId)) {
-    return null;
-  }
-  return {
-    vaultId: candidate.vaultId,
-    schemaVersion: OWNER_VAULT_SCHEMA_VERSION,
-    status,
-  };
+  if (typeof candidate.vaultId !== 'string' || !/^[A-Za-z0-9_-]{12,128}$/.test(candidate.vaultId)) return null;
+  return { vaultId: candidate.vaultId, schemaVersion: OWNER_VAULT_SCHEMA_VERSION, status };
 }
 
-export async function resolveOwnerVault(
-  firestore: Firestore,
-  user: User,
-): Promise<OwnerVaultMembership> {
+/** Find where the signed-in owner's data lives. Anyone else is turned away here and again by the rules. */
+export async function resolveOwnerVault(firestore: Firestore, user: User): Promise<OwnerVaultMembership> {
   let token;
   try {
     token = await user.getIdTokenResult();
-  } catch {
-    throw new OwnerVaultAccessError(
-      'Could not verify this Google session. Sign in again with Google.',
-    );
+  } catch (error) {
+    if (!navigator.onLine) throw error;
+    throw new OwnerVaultAccessError('Couldn’t verify that sign-in. Try again.');
   }
-
-  if (
-    token.signInProvider !== 'google.com'
-    || typeof token.claims.email !== 'string'
-    || token.claims.email_verified !== true
-  ) {
-    throw new OwnerVaultAccessError(
-      'The shared vault requires a verified session signed in with Google.',
-    );
+  if (token.signInProvider !== 'google.com' || typeof token.claims.email !== 'string' || token.claims.email_verified !== true) {
+    throw new OwnerVaultAccessError('Sign in with a verified Google account.');
   }
-
   const snapshot = await getDoc(doc(firestore, 'owner_vault_members', user.uid));
   const membership = snapshot.exists() ? parseOwnerVaultMembership(snapshot.data()) : null;
   if (!membership) {
-    throw new OwnerVaultAccessError(
-      'This Google account is not a member of the private harsh.bet owner vault.',
-    );
+    throw new OwnerVaultAccessError('Sync is only set up for the site owner’s account. Everything is still saved here.');
   }
   return membership;
 }
