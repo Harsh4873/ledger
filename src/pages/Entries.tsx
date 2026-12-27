@@ -1,5 +1,5 @@
 import { ClipboardPaste, Download, FileUp, ListChecks, Plus, Search, X } from 'lucide-react';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { download, drop, linkTo, put, useApp } from '../context';
 import { entriesCsv } from '../lib/csv';
 import { dayLabel, monthLabel, monthOf } from '../lib/dates';
@@ -73,6 +73,18 @@ export function EntriesPage({ params }: { params: URLSearchParams }) {
   const [limit, setLimit] = useState(PAGE);
   const [picking, setPicking] = useState<Set<string> | null>(null);
   const [dialog, setDialog] = useState<'import' | 'paste' | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || document.querySelector('dialog[open]')) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const change = (next: Partial<Filters>) => {
     setFilters((current) => ({ ...current, ...next }));
     setLimit(PAGE);
@@ -134,7 +146,7 @@ export function EntriesPage({ params }: { params: URLSearchParams }) {
       <Panel className="filters">
         <div className="search">
           <Search size={18} aria-hidden="true" />
-          <input className="input" type="search" aria-label="Search entries" placeholder="Search names, notes, tags or amounts" value={filters.q} onChange={(event) => change({ q: event.target.value })} />
+          <input ref={searchRef} className="input" type="search" aria-label="Search entries" placeholder="Search names, notes, tags or amounts (/)" value={filters.q} onChange={(event) => change({ q: event.target.value })} />
         </div>
         <div className="field-row">
           <SelectField label="When" value={filters.when} onChange={(when) => change({ when })} wrap="grow">

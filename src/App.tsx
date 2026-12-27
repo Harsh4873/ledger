@@ -153,6 +153,21 @@ export function App() {
     if (route.visit > 0) main.current?.focus({ preventScroll: true });
   }, [route.page, route.visit]);
 
+  // Quick add shortcut: press "n" outside inputs and dialogs.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || document.querySelector('dialog[open]')) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (event.key.toLowerCase() === 'n') {
+        event.preventDefault();
+        setEditing({});
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   useEffect(() => {
     if (!toast) return undefined;
     const timer = setTimeout(() => setToast(null), 9000);

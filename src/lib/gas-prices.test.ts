@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AverageSeries, ListItem, PriceBookItem } from '../types';
-import { averageOn, fillUps, gasTotals, stations } from './gas';
+import { averageOn, fillUps, fillUpsCsv, gasTotals, stations } from './gas';
 import { atCheapest, averageFor, averageKeyFor, bestPrice, byStore, planTrip, pricesCsv, saving, storeNames, storePrices } from './prices';
 import { entry } from './test-data';
 
@@ -57,6 +57,12 @@ describe('gas prices against the average', () => {
 
   it('leaves charging out of the comparison', () => {
     expect(fillUps([entry({ gallons: 40, amount: 12, fuelGrade: 'ev', date: '2026-12-16' })], series())[0].versusAverage).toBeUndefined();
+  });
+
+  it('exports fill-ups to CSV with MPG and cost per mile', () => {
+    const csv = fillUpsCsv(fillUps([fill('2026-12-01', 10, 1000), fill('2026-12-10', 10, 1300)]));
+    expect(csv.split('\r\n')[0]).toContain('mpg_or_mi_per_kwh');
+    expect(csv).toContain('30.00');
   });
 });
 

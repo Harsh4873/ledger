@@ -1,4 +1,5 @@
 import type { AverageSeries, Entry } from '../types';
+import { toCsv } from './csv';
 import { daysBetween } from './dates';
 import { nameKey } from './folders';
 import { round2 } from './money';
@@ -160,4 +161,24 @@ export function stations(fills: readonly FillUp[]): Station[] {
   });
   const comparable = out.every((station) => station.versusAverage !== null);
   return out.sort((a, b) => (comparable ? a.versusAverage! - b.versusAverage! : a.price - b.price));
+}
+
+export function fillUpsCsv(fills: readonly FillUp[]): string {
+  return toCsv([
+    ['date', 'station', 'grade', 'gallons_or_kwh', 'total_usd', 'price_per_unit', 'odometer', 'miles', 'mpg_or_mi_per_kwh', 'cost_per_mile', 'vs_average', 'partial_fill'],
+    ...[...fills].reverse().map((fill) => [
+      fill.entry.date,
+      fill.entry.merchant,
+      fill.entry.fuelGrade ?? '',
+      fill.gallons.toFixed(3),
+      fill.total.toFixed(2),
+      fill.price.toFixed(3),
+      fill.entry.odometer,
+      fill.miles !== undefined ? Math.round(fill.miles) : undefined,
+      fill.mpg !== undefined ? fill.mpg.toFixed(2) : undefined,
+      fill.costPerMile !== undefined ? fill.costPerMile.toFixed(3) : undefined,
+      fill.versusAverage !== undefined ? fill.versusAverage.toFixed(3) : undefined,
+      fill.entry.partialFill ? 'yes' : '',
+    ]),
+  ]);
 }

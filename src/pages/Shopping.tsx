@@ -197,6 +197,17 @@ function ListView() {
             ))}
             <div className="page-actions">
               <button type="button" className="btn btn-primary" onClick={() => setFinishing(ticked.length > 0 ? ticked : list)}>{ticked.length > 0 && ticked.length < list.length ? `Finish with the ${ticked.length} ticked` : 'Finish shopping'}</button>
+              {list.length >= 2 && (
+                <button
+                  type="button" className="btn"
+                  onClick={() => {
+                    const markAll = ticked.length < list.length;
+                    set(list.map((line) => ({ ...line, checked: markAll })));
+                  }}
+                >
+                  {ticked.length < list.length ? 'Tick all' : 'Untick all'}
+                </button>
+              )}
               {ticked.length > 0 && <button type="button" className="btn" onClick={() => set(list.filter((line) => !line.checked), `Removed ${plural(ticked.length, 'item')}`)}><Trash2 size={18} aria-hidden="true" />Remove ticked</button>}
             </div>
           </div>

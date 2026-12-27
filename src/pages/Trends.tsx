@@ -57,7 +57,12 @@ export function TrendsPage() {
     { label: 'Spent in a usual month', value: spent === null ? 'Not yet' : money(spent), detail: whole.length > 0 ? `average of ${plural(whole.length, 'full month')}` : 'needs one full month' },
     ...(cameIn ? [
       { label: 'Came in', value: money(cameIn), detail: 'in a usual month' },
-      { label: 'Left', value: money(cameIn - (spent ?? 0)), detail: 'in a usual month', tone: cameIn < (spent ?? 0) ? 'danger' as const : undefined },
+      {
+        label: 'Left',
+        value: money(cameIn - (spent ?? 0)),
+        detail: spent !== null && cameIn > spent ? `${Math.round(((cameIn - spent) / cameIn) * 100)}% saved in a usual month` : 'in a usual month',
+        tone: cameIn < (spent ?? 0) ? 'danger' as const : undefined,
+      },
     ] : []),
     { label: 'A day', value: money(sum(months, (row) => row.spent) / Math.max(1, daysBetween(started, until) + 1)), detail: 'spent, on average' },
   ];
@@ -102,21 +107,26 @@ export function TrendsPage() {
                       {names.map((month) => <th key={month} scope="col" className="num">{short(month)}</th>)}
                       <th scope="col" className="num">Average</th>
                       <th scope="col" className="num">Total</th>
+                      <th scope="col" className="num">Share</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {folders.map((row) => (
-                      <tr key={row.folder.id}>
-                        <th scope="row"><span className="with-mark"><FolderMark folder={row.folder} small />{row.folder.name}</span></th>
-                        {row.months.map((amount, index) => (
-                          <td key={names[index]} className="num">
-                            {amount > 0 ? <a href={linkTo('entries', { folder: row.folder.id, when: names[index] })} aria-label={`${row.folder.name} in ${monthLabel(names[index])}, ${money(amount)}`}>{wholeMoney(amount)}</a> : <span className="quiet">0</span>}
-                          </td>
-                        ))}
-                        <td className="num">{wholeMoney(row.average)}</td>
-                        <td className="num"><strong>{wholeMoney(row.total)}</strong></td>
-                      </tr>
-                    ))}
+                    {folders.map((row) => {
+                      const grandTotal = sum(folders, (item) => item.total);
+                      return (
+                        <tr key={row.folder.id}>
+                          <th scope="row"><span className="with-mark"><FolderMark folder={row.folder} small />{row.folder.name}</span></th>
+                          {row.months.map((amount, index) => (
+                            <td key={names[index]} className="num">
+                              {amount > 0 ? <a href={linkTo('entries', { folder: row.folder.id, when: names[index] })} aria-label={`${row.folder.name} in ${monthLabel(names[index])}, ${money(amount)}`}>{wholeMoney(amount)}</a> : <span className="quiet">0</span>}
+                            </td>
+                          ))}
+                          <td className="num">{wholeMoney(row.average)}</td>
+                          <td className="num"><strong>{wholeMoney(row.total)}</strong></td>
+                          <td className="num quiet">{grandTotal > 0 ? `${Math.round((row.total / grandTotal) * 100)}%` : '0%'}</td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                   <tfoot>
                     <tr>
@@ -124,6 +134,7 @@ export function TrendsPage() {
                       {months.map((row) => <td key={row.month} className="num">{wholeMoney(kind === 'expense' ? row.spent : row.cameIn)}</td>)}
                       <td className="num">{wholeMoney(sum(folders, (row) => row.average))}</td>
                       <td className="num"><strong>{wholeMoney(sum(folders, (row) => row.total))}</strong></td>
+                      <td className="num quiet">100%</td>
                     </tr>
                   </tfoot>
                 </table>

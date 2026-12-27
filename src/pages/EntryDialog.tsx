@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { drop, newId, put, useApp, type EntryStart } from '../context';
 import { CURRENCIES, ratesOn, toDollars, type Rates } from '../data/rates';
 import { matchPayments } from '../lib/bills';
-import { dateLabel, isDate, shortDate } from '../lib/dates';
+import { addDays, dateLabel, isDate, shortDate } from '../lib/dates';
 import { NO_FOLDER, nameKey, pastNames } from '../lib/folders';
 import { fuelPrice, money, readAmount, round2, sum } from '../lib/money';
 import type { Entry, FuelGrade, Kind, PaymentMethod } from '../types';
@@ -43,6 +43,28 @@ export function EntryDialog({ entry, start, onClose }: { entry?: Entry; start?: 
   const folderId = pickedFolder ?? suggestion.folderId;
   const isGas = kind === 'expense' && (folderId === GAS || Boolean(entry?.gallons));
   const names = useMemo(() => pastNames(view.entries, kind), [view.entries, kind]);
+  const quickPlaces = useMemo(() => {
+    const counts = new Map<string, { label: string; count: number; lastDate: string }>();
+    for (const item of view.entries) {
+      if (item.kind !== kind) continue;
+      const key = nameKey(item.merchant);
+      if (!key) continue;
+      const cur = counts.get(key);
+      if (cur) {
+        cur.count += 1;
+        if (item.date > cur.lastDate) {
+          cur.lastDate = item.date;
+          cur.label = item.merchant;
+        }
+      } else {
+        counts.set(key, { label: item.merchant, count: 1, lastDate: item.date });
+      }
+    }
+    return [...counts.values()]
+      .sort((a, b) => b.count - a.count || b.lastDate.localeCompare(a.lastDate))
+      .slice(0, 4)
+      .map((item) => item.label);
+  }, [view.entries, kind]);
   const likeThis = useMemo(() => {
     const key = nameKey(name);
     return key ? view.entries.find((other) => other.id !== entry?.id && other.kind === kind && nameKey(other.merchant) === key) : undefined;
@@ -218,6 +240,15 @@ export function EntryDialog({ entry, start, onClose }: { entry?: Entry; start?: 
         />
       )}
       <TextField label={kind === 'expense' ? 'Where' : 'From'} value={name} onChange={setName} suggest={names} autoComplete="off" autoCapitalize="words" error={tried ? problems.name : null} />
+      {!entry && !name.trim() && quickPlaces.length > 0 && (
+        <div className="page-actions" aria-label="Frequent places">
+          {quickPlaces.map((place) => (
+            <button key={place} type="button" className="btn btn-small btn-quiet" style={{ borderColor: 'var(--border)' }} onClick={() => { setName(place); setPickedFolder(null); }}>
+              {place}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="field-row">
         <FolderSelect
           folders={view.folders} kind={kind} value={folderId} wrap="grow"
@@ -225,7 +256,15 @@ export function EntryDialog({ entry, start, onClose }: { entry?: Entry; start?: 
           hint={!pickedFolder && name.trim() && suggestion.why === 'past' ? 'Same as last time.' : undefined}
         />
         <Field label="Date" error={tried ? problems.date : null} className="grow">
-          {(props) => <input {...props} className="input" type="date" value={date} onChange={(event) => setDate(event.target.value)} />}
+          {(props) => (
+            <div style={{ display: 'grid', gap: 4 }}>
+              <input {...props} className="input" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button type="button" className="btn btn-small btn-quiet" style={{ minHeight: 28, padding: '2px 8px', fontSize: 13 }} onClick={() => setDate(now)}>Today</button>
+                <button type="button" className="btn btn-small btn-quiet" style={{ minHeight: 28, padding: '2px 8px', fontSize: 13 }} onClick={() => setDate(addDays(now, -1))}>Yesterday</button>
+              </div>
+            </div>
+          )}
         </Field>
       </div>
 

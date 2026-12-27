@@ -1,9 +1,9 @@
-import { Plus } from 'lucide-react';
+import { Plus, Download } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { put, useApp } from '../context';
+import { download, put, useApp } from '../context';
 import { GAS_REGIONS } from '../data/averages';
 import { addMonthsToDate, dateLabel, daysBetween, monthOf, shortDate } from '../lib/dates';
-import { fillUps, gasTotals, stations, type FillUp } from '../lib/gas';
+import { fillUps, fillUpsCsv, gasTotals, stations, type FillUp } from '../lib/gas';
 import { fuelPrice, money, plural } from '../lib/money';
 import type { GasRegion } from '../types';
 import { Legend, LineChart } from '../ui/charts';
@@ -160,6 +160,11 @@ export function GasPage() {
   return (
     <>
       <PageHead title="Gas">
+        {any && (
+          <button type="button" className="btn" onClick={() => download(`ledger-gas-${now}.csv`, fillUpsCsv([...fuel, ...charging]), 'text/csv')}>
+            <Download size={18} aria-hidden="true" />Download CSV
+          </button>
+        )}
         <button type="button" className="btn btn-primary" onClick={() => addEntry({ kind: 'expense', folderId: 'f_gas' })}><Plus size={18} aria-hidden="true" />Add fill-up</button>
       </PageHead>
       {!any && (
