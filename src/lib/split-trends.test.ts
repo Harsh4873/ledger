@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Bill, SplitExpense, SplitGroup } from '../types';
 import { settle, settleText, shareCents } from './split';
 import { entry, folders } from './test-data';
-import { biggest, byMonth, byTag, byWeekday, foldersByMonth, places } from './trends';
+import { biggest, byMonth, byTag, byWeekday, foldersByMonth, places, yearSummary } from './trends';
 
 const people = ['Me', 'Alex', 'Jordan'];
 const spent = (over: Partial<SplitExpense>): SplitExpense => ({ id: 'e1', date: '2026-12-01', description: 'Dinner', amount: 30, paidBy: 'Me', participants: people, ...over });
@@ -97,5 +97,17 @@ describe('trends', () => {
 
   it('counts a tag once per entry', () => {
     expect(byTag(list)).toEqual([{ tag: 'trip', total: 60, count: 2 }]);
+  });
+
+  it('builds a yearly review summary with savings rate and top drivers', () => {
+    const summary = yearSummary(list, folders, '2026');
+    expect(summary.year).toBe('2026');
+    expect(summary.spent).toBe(160);
+    expect(summary.cameIn).toBe(500);
+    expect(summary.saved).toBe(340);
+    expect(summary.savingsRatePct).toBe(68);
+    expect(summary.biggestMonth?.month).toBe('2026-12');
+    expect(summary.topFolder?.name).toBe('No folder');
+    expect(summary.entryCount).toBe(4);
   });
 });

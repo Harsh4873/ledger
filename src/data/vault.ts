@@ -1,5 +1,5 @@
 import type {
-  Bill, Entry, Folder, FuelGrade, ListItem, PaymentMethod, PriceBookItem, Settings, ShoppingList, SplitExpense, SplitGroup, StoreName,
+  Bill, Entry, Folder, FuelGrade, GoalsRecord, ListItem, PaymentMethod, PriceBookItem, SavingsGoal, Settings, ShoppingList, SplitExpense, SplitGroup, StoreName,
 } from '../types';
 import { isCadence } from '../lib/bills';
 import { isDate } from '../lib/dates';
@@ -233,6 +233,19 @@ function readList(value: unknown): ListItem[] {
     : []));
 }
 
+function readGoals(value: unknown): SavingsGoal[] {
+  return list(value).flatMap((raw, index) => (isRecord(raw) && text(raw.name).trim() && amount(raw.targetAmount) > 0
+    ? [compact({
+      id: text(raw.id) || `goal_${index}`,
+      name: text(raw.name).trim(),
+      targetAmount: round2(Math.max(0, amount(raw.targetAmount))),
+      savedAmount: round2(Math.max(0, amount(raw.savedAmount))),
+      targetDate: isDate(raw.targetDate) ? raw.targetDate : undefined,
+      note: text(raw.note).trim() || undefined,
+    })]
+    : []));
+}
+
 export const DEFAULT_SETTINGS: Settings = {
   id: 'settings', theme: 'system', defaultCurrency: 'USD', gasBenchmarkKey: 'gas_us', monthlyIncomeGoal: 0, monthlyExpenseCap: 0,
 };
@@ -262,6 +275,7 @@ export interface View {
   bills: Bill[];
   splits: SplitGroup[];
   shopping: ListItem[];
+  goals: SavingsGoal[];
   settings: Settings;
   /** Records from the example older versions wrote into the real ledger. */
   leftovers: Array<{ store: StoreName; id: string }>;
@@ -289,6 +303,7 @@ export function readView(vault: Vault): View {
   const saved = stores.meta.settings;
   const settings = saved && !saved.deleted && !isUntouched(saved) ? saved.data : undefined;
   const shopping = stores.meta.shopping;
+  const goals = stores.meta.goals;
   return {
     entries: live(stores.transactions, readEntry).sort((a, b) => b.date.localeCompare(a.date) || b.createdAtMs - a.createdAtMs || (a.id < b.id ? 1 : -1)),
     folders: [...folders.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name)),
@@ -297,6 +312,7 @@ export function readView(vault: Vault): View {
     splits: live(stores.splits, readSplit).sort((a, b) => a.name.localeCompare(b.name)),
     // The list has a record of its own now. Until it is first changed, read the one older versions kept with the settings.
     shopping: readList(shopping ? (shopping.data as unknown as ShoppingList | undefined)?.items : settings?.basket),
+    goals: readGoals(goals ? (goals.data as unknown as GoalsRecord | undefined)?.items : undefined),
     settings: readSettings(settings),
     leftovers: STORES.flatMap((store) => Object.entries(stores[store])
       .filter(([id, envelope]) => isLeftover(id, envelope))
@@ -330,6 +346,7 @@ function unsaved(vault: Vault, store: StoreName, id: string): Data | null {
   if (store === 'folders') return (STARTER_FOLDERS.find((folder) => folder.id === id) as unknown as Data | undefined) ?? null;
   if (store === 'meta' && id === 'settings') return { ...DEFAULT_SETTINGS };
   if (store === 'meta' && id === 'shopping') return { id, items: readView(vault).shopping };
+  if (store === 'meta' && id === 'goals') return { id, items: readView(vault).goals };
   return null;
 }
 

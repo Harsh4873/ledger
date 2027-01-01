@@ -144,3 +144,41 @@ export function biggest(entries: readonly Entry[], bills: readonly Bill[], limit
     })
     .slice(0, limit);
 }
+
+export interface YearSummary {
+  year: string;
+  entryCount: number;
+  spent: number;
+  cameIn: number;
+  saved: number;
+  savingsRatePct: number | null;
+  biggestMonth: MonthTotals | null;
+  topFolder: { name: string; total: number } | null;
+  topPlace: Place | null;
+  gallons: number;
+}
+
+export function yearSummary(entries: readonly Entry[], folders: readonly Folder[], year: string): YearSummary {
+  const inYear = entries.filter((entry) => entry.date.startsWith(`${year}-`));
+  const months = byMonth(inYear, `${year}-01`, `${year}-12`);
+  const spent = round2(sum(months, (row) => row.spent));
+  const cameIn = round2(sum(months, (row) => row.cameIn));
+  const saved = round2(cameIn - spent);
+  const savingsRatePct = cameIn > 0 ? Math.round((saved / cameIn) * 100) : null;
+  const biggestMonth = months.reduce<MonthTotals | null>((best, row) => (row.spent > 0 && (!best || row.spent > best.spent) ? row : best), null);
+  const folderRows = foldersByMonth(inYear, folders, months.map((m) => m.month), 'expense');
+  const topPlace = places(inYear, 1)[0] ?? null;
+  const gallons = round2(sum(inYear.filter((entry) => entry.kind === 'expense' && entry.fuelGrade !== 'ev' && (entry.gallons ?? 0) > 0), (entry) => entry.gallons ?? 0));
+  return {
+    year,
+    entryCount: inYear.length,
+    spent,
+    cameIn,
+    saved,
+    savingsRatePct,
+    biggestMonth,
+    topFolder: folderRows[0] ? { name: folderRows[0].folder.name, total: folderRows[0].total } : null,
+    topPlace,
+    gallons,
+  };
+}

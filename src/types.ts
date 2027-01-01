@@ -155,6 +155,20 @@ export interface ShoppingList {
   items: ListItem[];
 }
 
+export interface SavingsGoal {
+  id: string;
+  name: string;
+  targetAmount: number;
+  savedAmount: number;
+  targetDate?: string; // YYYY-MM-DD optional
+  note?: string;
+}
+
+export interface GoalsRecord {
+  id: 'goals';
+  items: SavingsGoal[];
+}
+
 export interface AveragePoint {
   date: string;
   value: number;

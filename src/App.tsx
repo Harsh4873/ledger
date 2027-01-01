@@ -259,7 +259,7 @@ export function App() {
             {route.page === 'bills' && <BillsPage />}
             {route.page === 'shopping' && <ShoppingPage params={route.params} />}
             {route.page === 'gas' && <GasPage />}
-            {route.page === 'trends' && <TrendsPage />}
+            {route.page === 'trends' && <TrendsPage params={route.params} />}
             {route.page === 'split' && <SplitPage params={route.params} />}
             {route.page === 'settings' && (
               <SettingsPage params={route.params} ledger={ledger} sync={sync} cloud={cloud} loadCloud={loadCloud} onBackup={backup} onExample={example ? undefined : showExample} />
