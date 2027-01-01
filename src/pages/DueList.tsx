@@ -1,3 +1,4 @@
+import { CalendarClock } from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '../context';
 import type { DueBill } from '../lib/bills';
@@ -64,6 +65,9 @@ export function DueList({ items, onOpen }: { items: readonly DueBill[]; onOpen?:
                 <span className="due-actions">
                   <button type="button" className="btn btn-small" onClick={() => (bill.varies ? setPaying(bill) : payBill(bill, app))}>
                     {bill.kind === 'income' ? 'Received' : 'Paid'}<span className="sr-only"> {bill.name}</span>
+                  </button>
+                  <button type="button" className="icon-btn" aria-label={`Pay ${bill.name} with a different date or amount`} title="Different date or amount" onClick={() => setPaying(bill)}>
+                    <CalendarClock size={16} aria-hidden="true" />
                   </button>
                   <button type="button" className="btn btn-small btn-quiet" onClick={() => skipBill(bill, app)}>Skip<span className="sr-only"> {bill.name} this time</span></button>
                 </span>

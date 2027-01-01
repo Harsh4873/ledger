@@ -145,7 +145,10 @@ export function forecast(entries: readonly Entry[], bills: readonly Bill[], now:
 
   let usual: number;
   let basis: Forecast['basis'];
-  if (past.length > 0) {
+  if (daysLeft === 0) {
+    usual = 0;
+    basis = past.length > 0 ? { from: 'past', months: past.length } : { from: 'this-month', days: day };
+  } else if (past.length > 0) {
     // The middle month, so one big purchase doesn't become the expectation.
     usual = middle(past.map((key) => sum(other(key).filter((entry) => dayOf(entry.date) > day), (entry) => entry.amountUsd)));
     basis = { from: 'past', months: past.length };

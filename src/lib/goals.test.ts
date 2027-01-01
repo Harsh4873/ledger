@@ -21,5 +21,12 @@ describe('savings goals', () => {
     const late = goalProgress({ id: 'g3', name: 'Trip', targetAmount: 800, savedAmount: 200, targetDate: '2026-12-20' }, '2027-01-01');
     expect(late.overdue).toBe(true);
     expect(late.perMonthNeeded).toBe(600);
+
+    const almost = goalProgress({ id: 'g4', name: 'Buffer', targetAmount: 1000, savedAmount: 999.9 }, '2027-01-01');
+    expect(almost.done).toBe(false);
+    expect(almost.pct).toBe(99);
+
+    const soon = goalProgress({ id: 'g5', name: 'Laptop', targetAmount: 500, savedAmount: 200, targetDate: '2027-01-11' }, '2027-01-01');
+    expect(soon.perMonthNeeded).toBe(300);
   });
 });

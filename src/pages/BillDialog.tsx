@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { drop, newId, put, useApp } from '../context';
 import { CADENCES, nextDue, payments } from '../lib/bills';
-import { dateLabel, dayOf, daysInMonth, isDate, monthOf } from '../lib/dates';
+import { addMonthsToDate, dateLabel, dayOf, daysInMonth, isDate, monthOf } from '../lib/dates';
 import { fallbackFolder } from '../lib/folders';
 import { money, readAmount, round2, sum } from '../lib/money';
 import type { Bill, Cadence, Kind, PaymentMethod } from '../types';
@@ -14,7 +14,7 @@ export type BillStart = Partial<Omit<Bill, 'id'>>;
 function dueDayFor(date: string, before?: Bill) {
   const day = dayOf(date);
   if (before?.dueDay && before.nextDueDate === date) return before.dueDay;
-  return day >= 28 && day === daysInMonth(monthOf(date)) ? 31 : day;
+  return day >= 29 && day === daysInMonth(monthOf(date)) ? 31 : day;
 }
 
 export function BillDialog({ bill, start, onClose }: { bill?: Bill; start?: BillStart; onClose: () => void }) {
@@ -67,7 +67,7 @@ export function BillDialog({ bill, start, onClose }: { bill?: Bill; start?: Bill
     onClose();
   }
 
-  const spentYear = sum(past.filter((entry) => entry.date > `${Number(now.slice(0, 4)) - 1}${now.slice(4)}`), (entry) => entry.amountUsd);
+  const spentYear = sum(past.filter((entry) => entry.date > addMonthsToDate(now, -12)), (entry) => entry.amountUsd);
 
   return (
     <Dialog

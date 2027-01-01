@@ -34,7 +34,7 @@ export function EntryDialog({ entry, start, onClose }: { entry?: Entry; start?: 
   const [full, setFull] = useState(!entry?.partialFill);
   const [skipped, setSkipped] = useState(Boolean(entry?.skippedFill));
   const [parts, setParts] = useState<Array<{ id: string; folderId: string; amount: string }>>([]);
-  const [payBill, setPayBill] = useState(true);
+  const [payBill, setPayBill] = useState(!entry);
   const [tried, setTried] = useState(false);
   const [saved, setSaved] = useState('');
   const amountRef = useRef<HTMLDivElement>(null);
@@ -99,7 +99,7 @@ export function EntryDialog({ entry, start, onClose }: { entry?: Entry; start?: 
   const partTotal = sum(parts, (part) => positive(part.amount) ?? 0);
   const rest = amount === null ? null : round2(amount - partTotal);
   const repeat = !entry && dollars !== null && name.trim()
-    ? view.entries.find((other) => other.kind === kind && other.date === date && other.amountUsd === dollars && nameKey(other.merchant) === nameKey(name))
+    ? view.entries.find((other) => other.kind === kind && other.date === date && other.amountUsd === round2(dollars) && nameKey(other.merchant) === nameKey(name))
     : undefined;
 
   const draft: Entry | null = amount !== null && dollars !== null && isDate(date) ? {
@@ -110,7 +110,7 @@ export function EntryDialog({ entry, start, onClose }: { entry?: Entry; start?: 
     amount: round2(amount),
     currency,
     amountUsd: round2(dollars),
-    ...(foreign ? { fxRateSnapshot: Number((amount / dollars).toPrecision(8)) } : {}),
+    ...(foreign ? { fxRateSnapshot: Number((round2(amount) / round2(dollars)).toPrecision(8)) } : {}),
     folderId,
     merchant: name.trim(),
     note: note.trim(),
@@ -144,8 +144,9 @@ export function EntryDialog({ entry, start, onClose }: { entry?: Entry; start?: 
     const extra = parts.flatMap((part, index): Entry[] => {
       const value = positive(part.amount);
       if (!value) return [];
+      const rounded = round2(value);
       const { gallons: _gallons, odometer: _odometer, fuelGrade: _grade, partialFill: _partial, skippedFill: _skipped, billId: _bill, ...plain } = base;
-      return [{ ...plain, id: newId('tx'), folderId: part.folderId, amount: value, amountUsd: round2((value / base.amount) * base.amountUsd), createdAtMs: base.createdAtMs + index + 1 }];
+      return [{ ...plain, id: newId('tx'), folderId: part.folderId, amount: rounded, amountUsd: round2((rounded / base.amount) * base.amountUsd), createdAtMs: base.createdAtMs + index + 1 }];
     });
     const main: Entry = extra.length === 0 ? base : {
       ...base,
@@ -168,6 +169,9 @@ export function EntryDialog({ entry, start, onClose }: { entry?: Entry; start?: 
     setTags('');
     setGallons('');
     setOdometer('');
+    setFull(true);
+    setSkipped(false);
+    setPayBill(true);
     setParts([]);
     setPickedFolder(start?.folderId ?? null);
     setPickedMethod(null);
@@ -185,7 +189,7 @@ export function EntryDialog({ entry, start, onClose }: { entry?: Entry; start?: 
       title={entry ? 'Edit entry' : 'Add entry'}
       onClose={onClose}
       onSubmit={() => submit(false)}
-      dirty={Boolean(entry || amountText || name)}
+      dirty={Boolean(entry || amountText || name || note || tags || date !== now || currency !== view.settings.defaultCurrency)}
       actions={(
         <>
           {entry ? (
@@ -260,8 +264,8 @@ export function EntryDialog({ entry, start, onClose }: { entry?: Entry; start?: 
             <div style={{ display: 'grid', gap: 4 }}>
               <input {...props} className="input" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
               <div style={{ display: 'flex', gap: 6 }}>
-                <button type="button" className="btn btn-small btn-quiet" style={{ minHeight: 28, padding: '2px 8px', fontSize: 13 }} onClick={() => setDate(now)}>Today</button>
-                <button type="button" className="btn btn-small btn-quiet" style={{ minHeight: 28, padding: '2px 8px', fontSize: 13 }} onClick={() => setDate(addDays(now, -1))}>Yesterday</button>
+                <button type="button" className="btn btn-small btn-quiet" style={{ minHeight: 36, padding: '4px 10px', fontSize: 13 }} onClick={() => setDate(now)}>Today</button>
+                <button type="button" className="btn btn-small btn-quiet" style={{ minHeight: 36, padding: '4px 10px', fontSize: 13 }} onClick={() => setDate(addDays(now, -1))}>Yesterday</button>
               </div>
             </div>
           )}

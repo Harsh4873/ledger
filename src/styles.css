@@ -539,7 +539,7 @@ tfoot th, tfoot td { border-bottom: 0; font-weight: 650; }
 .dialog-wide { width: min(820px, calc(100vw - 32px)); }
 .dialog[open] { display: flex; }
 .dialog::backdrop { background: var(--backdrop); }
-.dialog-form { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.dialog-form { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 12px 8px 22px; }
 .dialog-head h2 { overflow: hidden; font-size: 20px; text-overflow: ellipsis; }
 .dialog-body { display: grid; flex: 1 1 auto; align-content: start; gap: 14px; min-height: 0; padding: 6px 22px 20px; overflow-y: auto; overscroll-behavior: contain; }
@@ -568,7 +568,8 @@ tfoot th, tfoot td { border-bottom: 0; font-weight: 650; }
   .row { gap: 10px; padding-inline: 6px; }
   .due { flex-wrap: wrap; padding-bottom: 6px; }
   .due > .row { flex-basis: 100%; padding-bottom: 2px; }
-  .due-actions { padding-left: 48px; }
+  .due-actions { padding-left: 6px; }
+  .due:has(.mark) .due-actions { padding-left: 48px; }
   .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
   .figure { font-size: 22px; }
 

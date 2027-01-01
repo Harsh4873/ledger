@@ -103,7 +103,7 @@ const DATE_HEADER = /\b(?:date|posted|when)\b/i;
 const NAME_HEADER = /\b(?:merchant|description|payee|name|memo|details?|narrative|transaction)\b/i;
 const OUT_HEADER = /\b(?:debits?|withdrawals?|outflow|money out|paid out|spent|charges?)\b/i;
 const IN_HEADER = /\b(?:credits?|deposits?|inflow|money in|paid in|received)\b/i;
-const AMOUNT_HEADER = /\b(?:amount|usd|total|value|sum)\b/i;
+const AMOUNT_HEADER = /\b(?:amount|usd|total|sum)\b|\bvalue\b(?!\s+date)/i;
 const TYPE_HEADER = /^(?:.*\s)?(?:type|kind|debit\/credit|credit\/debit|dr\/cr|indicator)$/i;
 
 const firstMatch = (headers: string[], pattern: RegExp, taken: number[] = []) =>
@@ -181,7 +181,7 @@ export function findPlusMeans(rows: readonly string[][], columns: Columns): 'spe
   return plus > minus ? 'spent' : 'in';
 }
 
-const CARD_PAYMENT = /\bpayment\b.*\bthank you\b|\bthank you\b.*\bpayment\b|\bautopay\b|\bauto ?pay(?:ment)?\b|\b(?:online|mobile|electronic|internet|e-?) ?(?:payment|pymt|pmt)\b|\bpayment (?:received|posted)\b|\b(?:credit card|card|crd|cc)\b.*\b(?:payment|pymt|pmt|epay|autopay)\b|\be-?pay(?:ment)?\b|\b(?:online|internal|account|acct|savings) (?:transfer|xfer)\b|\btransfer (?:to|from)\b|\bxfer\b|\bbalance transfer\b/i;
+const CARD_PAYMENT = /\bpayment\b.*\bthank you\b|\bthank you\b.*\bpayment\b|\bautopay\b|\bauto ?pay(?:ment)?\b|\b(?:mobile|electronic|internet|e-?) ?(?:payment|pymt|pmt)\b|\bpayment (?:received|posted)\b|\b(?:credit card|card|crd|cc)\b.*\b(?:payment|pymt|pmt|epay|autopay|online payment)\b|\be-?pay(?:ment)?\b|\b(?:online|internal|account|acct|savings) (?:transfer|xfer)\b|\btransfer (?:to|from)\b|\bxfer\b|\bbalance transfer\b/i;
 
 /** Moving money between accounts isn't spending, and the purchases are already on the card's own statement. */
 export const looksLikeTransfer = (name: string) => CARD_PAYMENT.test(name);
@@ -217,6 +217,10 @@ export interface StatementRow {
   gallons?: number;
   odometer?: number;
   fuelGrade?: FuelGrade;
+  partialFill?: boolean;
+  skippedFill?: boolean;
+  billId?: string;
+  fxRateSnapshot?: number;
 }
 
 export interface ReadOptions {
@@ -277,7 +281,7 @@ export function readStatement(
     } else {
       const out = readAmount(cell(columns.out));
       const inn = readAmount(cell(columns.in));
-      signed = inn ? Math.abs(inn) : out ? -Math.abs(out) : null;
+      signed = inn !== null && inn !== 0 ? inn : out !== null && out !== 0 ? -out : null;
     }
     const kind: Kind = signed !== null && signed > 0 ? 'income' : 'expense';
     const amount = round2(Math.abs(signed ?? 0));
@@ -301,6 +305,13 @@ export function readStatement(
       if (odometer) base.odometer = odometer;
       const grade = cell(own.grade);
       if (GRADES.has(grade)) base.fuelGrade = grade as FuelGrade;
+      if (own.partial >= 0 && /^(?:yes|true|1)$/i.test(cell(own.partial).trim())) base.partialFill = true;
+      if (own.skipped >= 0 && /^(?:yes|true|1)$/i.test(cell(own.skipped).trim())) base.skippedFill = true;
+      if (own.bill >= 0 && cell(own.bill).trim()) base.billId = cell(own.bill).trim();
+      if (own.fx >= 0) {
+        const fx = readAmount(cell(own.fx));
+        if (fx && fx > 0) base.fxRateSnapshot = fx;
+      }
     }
     const named = own ? folders.find((folder) => folder.kind === kind && folder.name.toLowerCase() === cell(own.folder).toLowerCase()) : undefined;
     if (named) {
@@ -340,6 +351,7 @@ function ownColumns(headers: readonly string[]) {
   return {
     kind: at('kind'), folder: at('folder'), currency: at('currency'), dollars: at('amount_usd'), method: at('payment_method'),
     gallons: at('gallons'), odometer: at('odometer'), grade: at('fuel_grade'), tags: at('tags'), note: at('note'),
+    partial: at('partial_fill'), skipped: at('skipped_fill'), bill: at('bill_id'), fx: at('fx_rate'),
   };
 }
 
@@ -356,10 +368,11 @@ export const toCsv = (rows: ReadonlyArray<ReadonlyArray<string | number | undefi
 export function entriesCsv(entries: readonly Entry[], folders: readonly Folder[]): string {
   const names = new Map(folders.map((folder) => [folder.id, folder.name]));
   return toCsv([
-    [...OWN, 'fuel_grade'],
+    [...OWN, 'fuel_grade', 'partial_fill', 'skipped_fill', 'bill_id', 'fx_rate'],
     ...[...entries].sort((a, b) => b.date.localeCompare(a.date) || b.createdAtMs - a.createdAtMs).map((entry) => [
       entry.date, entry.kind, names.get(entry.folderId) ?? '', entry.merchant, entry.amount.toFixed(2), entry.currency,
       entry.amountUsd.toFixed(2), entry.paymentMethod, entry.gallons, entry.odometer, entry.tags.join('; '), entry.note, entry.fuelGrade,
+      entry.partialFill ? 'yes' : '', entry.skippedFill ? 'yes' : '', entry.billId, entry.fxRateSnapshot,
     ]),
   ]);
 }

@@ -19,7 +19,10 @@ export interface Route {
 }
 
 export function readRoute(hash: string): Route {
-  const [name, query = ''] = hash.replace(/^#\/?/, '').split('?');
+  const clean = hash.replace(/^#\/?/, '');
+  const sep = clean.indexOf('?');
+  const name = sep >= 0 ? clean.slice(0, sep) : clean;
+  const query = sep >= 0 ? clean.slice(sep + 1) : '';
   const page = PAGES.find((known) => known === name) ?? OLD_LINKS[name] ?? 'month';
   return { page, params: new URLSearchParams(query) };
 }

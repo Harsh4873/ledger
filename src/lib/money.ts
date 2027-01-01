@@ -3,7 +3,7 @@ export const round2 = (value: number) => {
   return value < 0 ? -cents : cents;
 };
 
-export const cents = (value: number) => Math.round(value * 100);
+export const cents = (value: number) => Math.round((value + (value < 0 ? -Number.EPSILON : Number.EPSILON)) * 100);
 
 export const sum = <T>(items: readonly T[], pick: (item: T) => number) => {
   let total = 0;

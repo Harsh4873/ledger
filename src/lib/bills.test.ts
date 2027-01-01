@@ -61,12 +61,13 @@ describe('matching payments to bills', () => {
     expect(result.bills).toEqual([{ ...rent, nextDueDate: '2027-01-01' }]);
   });
 
-  it('settles several months from one statement and ignores one from long ago', () => {
+  it('settles several months from one statement and ignores one from long ago or a wrong amount', () => {
     const rent = bill({ id: 'rent', name: 'Rent', nextDueDate: '2026-10-01', dueDay: 1 });
-    const months = ['2026-12-01', '2026-10-01', '2026-11-01', '2026-06-01'].map((date) => entry({ merchant: 'Rent', date }));
-    const result = matchPayments(months, [rent]);
+    const months = ['2026-12-01', '2026-10-01', '2026-11-01', '2026-06-01'].map((date) => entry({ merchant: 'Rent', date, amount: 900 }));
+    const wrongAmt = entry({ merchant: 'Rent', date: '2027-01-01', amount: 25 });
+    const result = matchPayments([...months, wrongAmt], [rent]);
     expect(result.bills[0].nextDueDate).toBe('2027-01-01');
-    expect(result.entries.map((item) => item.billId)).toEqual(['rent', 'rent', 'rent', undefined]);
+    expect(result.entries.map((item) => item.billId)).toEqual(['rent', 'rent', 'rent', undefined, undefined]);
   });
 
   it('finds past payments by link and by name', () => {

@@ -45,7 +45,7 @@ export function pricePer(price: number, quantity: number, unit: PriceUnit, targe
 
 /** $2.48, or 31.2¢ for something that costs less than a dollar per unit. */
 export function unitMoney(value: number): string {
-  if (value >= 1) return `$${value.toFixed(2)}`;
+  if (Math.round(value * 1000) >= 1000) return `$${value.toFixed(2)}`;
   const text = (value * 100).toFixed(value < 0.1 ? 2 : 1).replace(/\.?0+$/, '');
   return `${text}¢`;
 }
@@ -67,17 +67,23 @@ const WORDS: Array<[RegExp, PriceUnit]> = [
 ];
 
 const UNIT_WORDS = 'fl\\.?\\s*oz|fluid\\s*ounces?|oz|ounces?|lbs?|pounds?|kg|kilos?|kilograms?|grams?|gr|g|ml|milliliters?|millilitres?|liters?|litres?|lt|l|gallons?|gal|count|ct|each|pieces?|pcs?|eggs?|dozen|doz';
-const MANY = new RegExp(`(\\d+(?:\\.\\d+)?)\\s*[x×]\\s*(\\d+(?:\\.\\d+)?)\\s*(${UNIT_WORDS})\\b`);
-const ONE = new RegExp(`(\\d+(?:\\.\\d+)?)\\s*(${UNIT_WORDS})\\b`);
+const MANY = new RegExp(`(\\d+(?:\\.\\d+)?)\\s*[x×]\\s*(\\d+(?:\\.\\d+)?)[-\\s]*(${UNIT_WORDS})\\b`);
+const FRACTION = new RegExp(`(\\d+)\\s*/\\s*(\\d+)[-\\s]*(${UNIT_WORDS})\\b`);
+const ONE = new RegExp(`(\\d+(?:\\.\\d+)?)[-\\s]*(${UNIT_WORDS})\\b`);
 
 const unitFrom = (word: string) => WORDS.find(([pattern]) => pattern.test(word.replace(/\s+/g, ' ').trim()))?.[1] ?? null;
 
-/** Read a size such as "2 lb", "12 x 330 ml" or "1 dozen" from a label. */
+/** Read a size such as "2 lb", "1/2 gal", "2-lb", "12 x 330 ml" or "1 dozen" from a label. */
 export function readSize(raw: string): { quantity: number; unit: PriceUnit } | null {
   const text = raw.toLowerCase().replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2');
   const many = text.match(MANY);
-  const one = many ? null : text.match(ONE);
-  const unit = unitFrom((many?.[3] ?? one?.[2]) ?? '');
-  const quantity = many ? Number(many[1]) * Number(many[2]) : Number(one?.[1]);
+  const frac = many ? null : text.match(FRACTION);
+  const one = many || frac ? null : text.match(ONE);
+  const unit = unitFrom((many?.[3] ?? frac?.[3] ?? one?.[2]) ?? '');
+  const quantity = many
+    ? Number(many[1]) * Number(many[2])
+    : frac
+      ? Number(frac[2]) > 0 ? Number(frac[1]) / Number(frac[2]) : 0
+      : Number(one?.[1]);
   return unit && quantity > 0 ? { quantity: Math.round(quantity * 1000) / 1000, unit } : null;
 }

@@ -4,6 +4,7 @@ import { linkTo, useApp } from '../context';
 import { upcoming } from '../lib/bills';
 import { addDays, addMonths, dayOf, lastOf, monthLabel, monthName, monthOf, shortDate } from '../lib/dates';
 import { changes, folderTotals, forecast, runningSpending, totals, usualMonth, type Forecast } from '../lib/month';
+import { goalProgress } from '../lib/goals';
 import { money, plural, wholeMoney } from '../lib/money';
 import type { Entry } from '../types';
 import { Legend, LineChart, Meter } from '../ui/charts';
@@ -150,13 +151,20 @@ function Folders({ month, entries }: { month: string; entries: readonly Entry[] 
   );
 }
 
-export function MonthPage({ params, onExample }: { params: URLSearchParams; onExample?: () => void }) {
+export function MonthPage({ params, onExample, onBackup, lastBackupAt = 0 }: { params: URLSearchParams; onExample?: () => void; onBackup?: () => void; lastBackupAt?: number }) {
   const { view, now, addEntry, save } = useApp();
   const [importing, setImporting] = useState(false);
+  const [hideBackupHint, setHideBackupHint] = useState(false);
   const thisMonth = monthOf(now);
   const asked = params.get('m') ?? '';
   const month = /^\d{4}-(?:0[1-9]|1[0-2])$/.test(asked) ? asked : thisMonth;
   const current = month === thisMonth;
+  const backupDue = Boolean(onBackup) && !hideBackupHint && view.entries.length >= 20 && (Date.now() - lastBackupAt) > 30 * 86_400_000;
+  const nextGoal = useMemo(() => {
+    const active = view.goals.map((item) => ({ item, progress: goalProgress(item, now) })).filter((entry) => !entry.progress.done);
+    if (active.length === 0) return null;
+    return active.sort((a, b) => (a.item.targetDate ?? '9999-12-31').localeCompare(b.item.targetDate ?? '9999-12-31') || b.progress.pct - a.progress.pct)[0];
+  }, [view.goals, now]);
 
   const entries = useMemo(() => view.entries.filter((entry) => monthOf(entry.date) === month), [view.entries, month]);
   const sums = totals(entries);
@@ -223,7 +231,29 @@ export function MonthPage({ params, onExample }: { params: URLSearchParams; onEx
         </div>
       )}
 
+      {backupDue && (
+        <div className="notice">
+          <p>{lastBackupAt > 0 ? 'It’s been over a month since your last backup.' : 'Your ledger lives only in this browser. Download a backup to keep a copy safe.'}</p>
+          <div className="page-actions">
+            <button type="button" className="btn btn-small" onClick={onBackup}>Download a backup</button>
+            <button type="button" className="btn btn-small btn-quiet" onClick={() => setHideBackupHint(true)}>Dismiss</button>
+          </div>
+        </div>
+      )}
+
       <Panel><Figures items={figures} /></Panel>
+      {nextGoal && (
+        <Panel title="Next savings goal" action={<MoreLink href={linkTo('trends', { view: 'goals' })}>All goals</MoreLink>}>
+          <a className="row" href={linkTo('trends', { view: 'goals' })}>
+            <span className="row-main">
+              <strong>{nextGoal.item.name}</strong>
+              <Meter value={nextGoal.item.savedAmount} limit={nextGoal.item.targetAmount} label={`${nextGoal.item.name} progress`} goal />
+              <span className="row-notes"><span>{nextGoal.progress.pct}% saved</span><span>{money(nextGoal.progress.remaining)} left</span></span>
+            </span>
+            <span className="row-amount">{money(nextGoal.item.savedAmount)}<small>of {money(nextGoal.item.targetAmount)}</small></span>
+          </a>
+        </Panel>
+      )}
       <div className="columns">
         <div>
           <SpendingChart month={month} entries={view.entries} />

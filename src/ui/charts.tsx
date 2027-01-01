@@ -60,7 +60,7 @@ interface TooltipRow {
 function Tooltip({ x, width, title, rows }: { x: number; width: number; title: string; rows: TooltipRow[] }) {
   const right = x > width * 0.55;
   return (
-    <div className="tip" style={right ? { right: Math.max(0, width - x + 12) } : { left: x + 12 }} role="status">
+    <div className="tip" style={right ? { right: Math.max(0, width - x + 12) } : { left: x + 12 }} aria-hidden="true">
       <p>{title}</p>
       {rows.map((row) => (
         <div key={row.name}><i className={`key key-${row.tone}`} aria-hidden="true" /><strong>{row.value}</strong><span>{row.name}</span></div>

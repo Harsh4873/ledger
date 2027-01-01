@@ -5,7 +5,7 @@ import { readBackup, restoreChanges, type Backup } from '../data/backup';
 import type { Cloud, SyncState } from '../data/cloud';
 import { readText } from '../data/files';
 import type { Ledger } from '../data/ledger';
-import { CURRENCIES, ratesOn, toDollars, type Rates } from '../data/rates';
+import { CURRENCIES, convertAmount, ratesOn, type Rates } from '../data/rates';
 import { readTheme, saveTheme, type ThemeChoice } from '../data/theme';
 import { VAULT_KEY } from '../data/vault';
 import { entriesCsv } from '../lib/csv';
@@ -103,7 +103,7 @@ function RestoreDialog({ backup, ledger, onClose }: { backup: Backup; ledger: Le
       }}
       actions={<button type="submit" className="btn btn-primary push" disabled={changes.length === 0}>Restore</button>}
     >
-      <p>This backup has {plural(counts.entries, 'entry', 'entries')}, {plural(counts.bills, 'bill')}, {plural(counts.items, 'price book item')} and {plural(counts.splits, 'split group')}.</p>
+      <p>This backup has {plural(counts.entries, 'entry', 'entries')}, {plural(counts.bills, 'bill')}, {plural(counts.items, 'price book item')}, {plural(counts.splits, 'split group')}, {plural(counts.goals, 'goal')} and {plural(counts.shopping, 'list item')}.</p>
       <Choice label="What to do" showLabel value={how} onChange={setHow} options={[['add', 'Bring back what’s missing'], ['replace', 'Make everything match it']] as const} />
       <p className="field-hint">
         {changes.length === 0 ? 'Everything in it is already here.'
@@ -168,9 +168,7 @@ function Converter() {
   }, [now]);
   const value = readAmount(amount);
   const known = rates !== 'looking' ? rates : null;
-  const rate = to === 'USD' ? 1 : known?.rates[to];
-  const dollars = value === null ? null : toDollars(value, from, known);
-  const result = dollars !== null && rate ? dollars * rate : null;
+  const result = value === null ? null : from === to ? value : convertAmount(value, from, to, known);
   const picker = (label: string, code: string, onChange: (code: string) => void) => (
     <SelectField label={label} value={code} onChange={onChange} wrap="grow">{CURRENCIES.map((option) => <option key={option}>{option}</option>)}</SelectField>
   );
@@ -226,7 +224,7 @@ function Erase({ ledger, sync, onBackup }: { ledger: Ledger; sync: SyncState; on
           }}
           actions={<><button type="button" className="btn" onClick={onBackup}>Download a backup first</button><button type="submit" className="btn btn-danger push">Erase</button></>}
         >
-          <p>Your entries, bills, price book, split groups and settings will be removed from this browser. This can’t be undone.</p>
+          <p>Your entries, bills, price book, shopping list, savings goals, split groups and settings will be removed from this browser. This can’t be undone.</p>
         </Dialog>
       )}
     </Panel>

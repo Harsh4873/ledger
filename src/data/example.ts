@@ -146,5 +146,12 @@ export function exampleVault(now: string, gas?: AverageSeries): Vault {
     put('splits', split),
     put('meta', { id: 'settings', monthlyExpenseCap: 2150, monthlyIncomeGoal: 0, defaultCurrency: 'USD', gasBenchmarkKey: 'gas_us' } as { id: string }),
     put('meta', { id: 'shopping', items: shopping } as { id: string }),
+    put('meta', {
+      id: 'goals',
+      items: [
+        { id: 'g_emergency', name: 'Emergency fund', targetAmount: 5000, savedAmount: 3150, note: 'High-yield savings' },
+        { id: 'g_trip', name: 'Summer trip', targetAmount: 1800, savedAmount: 720, targetDate: addDays(now, 150) },
+      ],
+    } as { id: string }),
   ], 'cli_example', 2).vault;
 }

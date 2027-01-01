@@ -126,8 +126,13 @@ export function matchPayments(added: readonly Entry[], bills: readonly Bill[]): 
       if (!bill.active || bill.kind !== entry.kind || nameKey(bill.name) !== key) continue;
       const window = bill.cadence === 'weekly' ? 3 : bill.cadence === 'biweekly' ? 6 : 12;
       if (Math.abs(daysBetween(bill.nextDueDate, entry.date)) > window) continue;
+      if (!bill.varies && Math.abs(entry.amountUsd - bill.amount) > Math.max(2, bill.amount * 0.25)) continue;
       linked.set(entry.id, { ...entry, billId: bill.id });
-      current.set(bill.id, { ...bill, nextDueDate: nextDue(bill.nextDueDate, bill.cadence, bill.dueDay) });
+      current.set(bill.id, {
+        ...bill,
+        nextDueDate: nextDue(bill.nextDueDate, bill.cadence, bill.dueDay),
+        ...(bill.varies ? { amount: round2(entry.amountUsd) } : {}),
+      });
       moved.add(bill.id);
       break;
     }
@@ -189,7 +194,9 @@ export function findRepeats(entries: readonly Entry[], bills: readonly Bill[], i
   const groups = new Map<string, Entry[]>();
   for (const entry of entries) {
     if (isBill(entry) || entry.gallons || entry.date > now) continue;
-    const key = `${entry.kind}:${nameKey(entry.merchant)}`;
+    const merchantKey = nameKey(entry.merchant);
+    if (!merchantKey) continue;
+    const key = `${entry.kind}:${merchantKey}`;
     if (skip.has(key)) continue;
     const group = groups.get(key);
     if (group) group.push(entry);

@@ -15,7 +15,7 @@ type Range = '3' | '12' | 'all';
 
 const cents = (value: number) => {
   const amount = Math.abs(value) * 100;
-  return amount >= 100 ? money(Math.abs(value)) : `${amount < 10 ? amount.toFixed(1).replace(/\.0$/, '') : Math.round(amount)}¢`;
+  return Math.round(amount) >= 100 ? money(Math.abs(value)) : `${amount < 10 ? amount.toFixed(1).replace(/\.0$/, '') : Math.round(amount)}¢`;
 };
 
 function Section({ fills, electric, region }: { fills: readonly FillUp[]; electric?: boolean; region: string }) {
@@ -48,7 +48,7 @@ function Section({ fills, electric, region }: { fills: readonly FillUp[]; electr
         {sums.versusAverage !== null && (
           <p className="panel-lead">
             {Math.abs(sums.versusAverage) < 0.005 ? `You paid about the ${region} average.`
-              : `You paid ${cents(sums.versusAverage)} a gallon ${sums.versusAverage < 0 ? 'less' : 'more'} than the ${region} average in the same weeks, about ${money(Math.abs(sums.versusAverage) * sums.gallons)} in all.`}
+              : `You paid ${cents(sums.versusAverage)} a gallon ${sums.versusAverage < 0 ? 'less' : 'more'} than the ${region} average in the same weeks, about ${money(Math.abs(sums.versusAverage) * sums.comparedGallons)} in all.`}
           </p>
         )}
         {dropped > 0 && <p className="notice">{plural(dropped, 'odometer reading')} {dropped === 1 ? 'is' : 'are'} lower than the one before, so {dropped === 1 ? 'that stretch isn’t' : 'those stretches aren’t'} counted. Check for a typo.</p>}

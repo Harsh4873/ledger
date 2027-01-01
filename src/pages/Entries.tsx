@@ -18,10 +18,12 @@ const PAGE = 200;
 function ChosenBar({ chosen, total, onAll, onDone }: { chosen: readonly Entry[]; total: number; onAll: () => void; onDone: () => void }) {
   const { view, save } = useApp();
   const [tag, setTag] = useState('');
+  const [renameTo, setRenameTo] = useState('');
   const kinds = new Set(chosen.map((entry) => entry.kind));
   const kind = kinds.size === 1 ? chosen[0].kind : null;
   const count = plural(chosen.length, 'entry', 'entries');
   const clean = tag.trim().replace(/^#/, '');
+  const cleanName = renameTo.trim();
   const sums = totals(chosen);
   const amounts = [sums.spentCount > 0 && `${money(sums.spent)} spent`, sums.inCount > 0 && `${money(sums.cameIn)} came in`].filter(Boolean).join(', ');
 
@@ -45,12 +47,32 @@ function ChosenBar({ chosen, total, onAll, onDone }: { chosen: readonly Entry[];
             className="inline-form" onSubmit={(event) => {
               event.preventDefault();
               if (!clean) return;
-              save(chosen.filter((entry) => !entry.tags.includes(clean)).map((entry) => put('transactions', { ...entry, tags: [...entry.tags, clean] })), `Tagged ${count} #${clean}`);
+              const tagsToAdd = clean.split(',').map((t) => t.trim().replace(/^#/, '')).filter(Boolean);
+              if (tagsToAdd.length === 0) return;
+              const changes = chosen.flatMap((entry) => {
+                const have = new Set(entry.tags.map((existing) => existing.toLowerCase()));
+                const fresh = tagsToAdd.filter((next) => !have.has(next.toLowerCase()));
+                return fresh.length > 0 ? [put('transactions', { ...entry, tags: [...entry.tags, ...fresh] })] : [];
+              });
+              if (changes.length > 0) save(changes, `Tagged ${plural(changes.length, 'entry', 'entries')} ${tagsToAdd.map((t) => `#${t}`).join(' ')}`);
               onDone();
             }}
           >
             <input className="input" aria-label="Tag to add" placeholder="Add a tag" value={tag} onChange={(event) => setTag(event.target.value)} />
             <button type="submit" className="btn btn-small" disabled={!clean}>Tag</button>
+          </form>
+        )}
+        {chosen.length > 0 && (
+          <form
+            className="inline-form" onSubmit={(event) => {
+              event.preventDefault();
+              if (!cleanName) return;
+              save(chosen.map((entry) => put('transactions', { ...entry, merchant: cleanName })), `Renamed ${count} to ${cleanName}`);
+              onDone();
+            }}
+          >
+            <input className="input" aria-label="Rename selected merchants" placeholder="Rename place" value={renameTo} onChange={(event) => setRenameTo(event.target.value)} />
+            <button type="submit" className="btn btn-small" disabled={!cleanName}>Rename</button>
           </form>
         )}
         {chosen.length > 0 && (

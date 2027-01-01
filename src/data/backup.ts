@@ -3,7 +3,7 @@ import { STORES, mergeVaults, readVault, readView, type Change, type Vault } fro
 
 export interface Backup {
   vault: Vault;
-  counts: { entries: number; bills: number; items: number; splits: number };
+  counts: { entries: number; bills: number; items: number; splits: number; goals: number; shopping: number };
   /** Records that couldn't be read and will be left out. */
   skipped: number;
 }
@@ -22,7 +22,7 @@ export function readBackup(text: string): Backup {
   const saved = Object.values(read.vault.stores.transactions).filter((envelope) => !envelope.deleted).length;
   return {
     vault: read.vault,
-    counts: { entries: view.entries.length, bills: view.bills.length, items: view.items.length, splits: view.splits.length },
+    counts: { entries: view.entries.length, bills: view.bills.length, items: view.items.length, splits: view.splits.length, goals: view.goals.length, shopping: view.shopping.length },
     skipped: read.skipped + (saved - view.entries.length),
   };
 }

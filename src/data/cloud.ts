@@ -46,6 +46,7 @@ export function connect(host: CloudHost): Cloud {
   let failure: string | null = null;
   /** Stores the server has answered for. Until then the local records may be behind, so nothing is sent. */
   let ready = new Set<StoreName>();
+  let retryOnline: (() => void) | null = null;
 
   function report() {
     if (failure) host.reportSync({ status: 'problem', message: failure });
@@ -57,6 +58,10 @@ export function connect(host: CloudHost): Cloud {
   function stop() {
     listeners.forEach((unsubscribe) => unsubscribe());
     listeners = [];
+    if (retryOnline) {
+      window.removeEventListener('online', retryOnline);
+      retryOnline = null;
+    }
     ready = new Set();
     vaultId = null;
   }
@@ -67,6 +72,7 @@ export function connect(host: CloudHost): Cloud {
     if (envelopes.length === 0) return;
     waiting += 1;
     report();
+    let batchFailed = false;
     try {
       for (let index = 0; index < envelopes.length; index += BATCH) {
         const part = envelopes.slice(index, index + BATCH);
@@ -79,13 +85,16 @@ export function connect(host: CloudHost): Cloud {
           // The rules refuse a record that is older than the saved one, and one refusal fails the
           // whole batch. Send them singly; the listener brings the newer copy of any that is refused.
           const results = await Promise.allSettled(part.map((envelope) => setDoc(place(store, envelope.id), envelope)));
-          if (results.every((result) => result.status === 'rejected')) {
-            await new Promise((resolve) => { setTimeout(resolve, 2000); });
-            if (part.some((envelope) => host.getVault().stores[store][envelope.id] === envelope)) throw error;
+          if (results.some((result) => result.status === 'rejected')) {
+            batchFailed = true;
+            if (results.every((result) => result.status === 'rejected')) {
+              await new Promise((resolve) => { setTimeout(resolve, 2000); });
+              if (part.some((envelope) => host.getVault().stores[store][envelope.id] === envelope)) throw error;
+            }
           }
         }
       }
-      failure = null;
+      if (!batchFailed) failure = null;
     } catch (error) {
       failure = explain(error);
     } finally {
@@ -141,7 +150,8 @@ export function connect(host: CloudHost): Cloud {
     } catch (error) {
       if (codeOf(error).includes('unavailable') || !navigator.onLine) {
         host.reportSync({ status: 'offline' });
-        window.addEventListener('online', () => void follow(firebaseAuth.currentUser), { once: true });
+        retryOnline = () => { retryOnline = null; void follow(firebaseAuth.currentUser); };
+        window.addEventListener('online', retryOnline, { once: true });
         return;
       }
       failure = explain(error);

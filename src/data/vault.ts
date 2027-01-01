@@ -234,7 +234,7 @@ function readList(value: unknown): ListItem[] {
 }
 
 function readGoals(value: unknown): SavingsGoal[] {
-  return list(value).flatMap((raw, index) => (isRecord(raw) && text(raw.name).trim() && amount(raw.targetAmount) > 0
+  return list(value).flatMap((raw, index) => (isRecord(raw) && text(raw.name).trim() && round2(Math.max(0, amount(raw.targetAmount))) > 0
     ? [compact({
       id: text(raw.id) || `goal_${index}`,
       name: text(raw.name).trim(),

@@ -67,3 +67,12 @@ export function toDollars(amount: number, currency: string, rates: Rates | null)
   const rate = rates?.rates[currency];
   return rate && rate > 0 ? round2(amount / rate) : null;
 }
+
+/** Convert between two currencies without intermediate rounding loss. */
+export function convertAmount(amount: number, from: string, to: string, rates: Rates | null): number | null {
+  if (from === to) return round2(amount);
+  const fromRate = from === 'USD' ? 1 : rates?.rates[from];
+  const toRate = to === 'USD' ? 1 : rates?.rates[to];
+  if (!fromRate || fromRate <= 0 || !toRate || toRate <= 0) return null;
+  return round2((amount / fromRate) * toRate);
+}

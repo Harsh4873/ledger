@@ -44,7 +44,7 @@ function PriceHistory({ item, average }: { item: PriceBookItem; average: ReturnT
           ...(published.length > 1 ? [{ name: 'US average', tone: 'quiet' as const, values: points.map((point) => point.average) }] : []),
           { name: 'Price', tone: 'accent' as const, dots: 'only' as const, values: points.map((point) => point.each) },
         ]}
-        xLabels={[0, Math.floor(last / 2), last].map((at) => ({ at, text: shortDate(points[at].date) }))}
+        xLabels={[...new Set([0, Math.floor(last / 2), last])].map((at) => ({ at, text: shortDate(points[at].date) }))}
         table={{ head: ['When', `Per ${unitPer(item.compareUnit)}`], rows: [...seen].reverse().map((point) => [point.title, unitMoney(point.each)]) }}
       />
     </>
@@ -83,8 +83,8 @@ function ProductSearch({ start, onPick }: { start: string; onPick: (product: Pro
       </p>
       {state.found.length > 0 && (
         <ul className="rows">
-          {state.found.map((product) => (
-            <li key={product.barcode || product.name}>
+          {state.found.map((product, index) => (
+            <li key={`${product.barcode || product.name}-${index}`}>
               <button type="button" className="row" onClick={() => onPick(product)}>
                 <span className="row-main"><strong>{product.name}</strong><span className="row-notes">{product.brand && <span>{product.brand}</span>}{product.size && <span>{product.size}</span>}</span></span>
               </button>
@@ -124,11 +124,11 @@ export function ItemDialog({ item, name: startName = '', onClose }: { item?: Pri
   const paid = readAmount(price);
   const amount = readAmount(quantity);
   const each = paid !== null && amount !== null ? pricePer(paid, amount, sizeUnit, compareUnit) : null;
-  const adding = price.trim() !== '' || (!item && store.trim() !== '');
+  const adding = price.trim() !== '' || store.trim() !== '';
   const problems = {
     name: name.trim() ? null : 'Give it a name.',
     price: !adding || (paid !== null && paid > 0) ? null : 'Enter a price.',
-    quantity: !adding || (amount !== null && amount > 0) ? null : 'Enter a size.',
+    quantity: !adding || (amount !== null && amount > 0 && each !== null) ? null : each === null && amount !== null && amount > 0 ? `Use a unit comparable with ${unitPer(compareUnit)}.` : 'Enter a size.',
     store: !adding || store.trim() ? null : 'Which store?',
     date: !adding || isDate(date) ? null : 'Pick a date.',
   };

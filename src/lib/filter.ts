@@ -76,8 +76,8 @@ export function filterEntries(entries: readonly Entry[], filters: Filters, folde
     if (min !== null && entry.amountUsd < min) return false;
     if (max !== null && entry.amountUsd > max) return false;
     if (words.length === 0) return true;
-    const text = plain([entry.merchant, entry.note, folder.name, ...entry.tags.map((own) => `#${own}`), entry.amountUsd.toFixed(2)].join(' '));
-    return words.every((word) => text.includes(word.replace(/^\$/, '')));
+    const text = plain([entry.merchant, entry.note, folder.name, ...entry.tags.map((own) => `#${own}`), entry.amountUsd.toFixed(2), entry.amount.toFixed(2), entry.currency].join(' '));
+    return words.every((word) => text.includes(word.replace(/[$,]/g, '')));
   });
   const order = filters.sort;
   if (order === 'oldest') found.sort((a, b) => a.date.localeCompare(b.date) || a.createdAtMs - b.createdAtMs);

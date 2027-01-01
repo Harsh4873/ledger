@@ -24,9 +24,10 @@ export function PasteDialog({ onClose }: { onClose: () => void }) {
       createdAtMs: at + found.length - index,
     }));
     const matched = matchPayments(entries, view.bills);
+    const paid = matched.bills.map((bill) => bill.name);
     save(
       [...matched.entries.map((entry) => put('transactions', entry)), ...matched.bills.map((bill) => put('recurring', bill))],
-      `Added ${plural(entries.length, 'entry', 'entries')}`,
+      `Added ${plural(entries.length, 'entry', 'entries')}${paid.length ? `. Marked paid: ${paid.join(', ')}` : ''}`,
     );
     onClose();
   }

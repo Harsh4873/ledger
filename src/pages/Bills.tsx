@@ -100,7 +100,7 @@ export function BillsPage() {
                     })}
                   >Add<span className="sr-only"> {found.name}</span>
                   </button>
-                  <button type="button" className="btn btn-small btn-quiet" onClick={() => save([put('meta', { ...view.settings, notBills: [...(ignored ?? []), found.key] })], `${found.name} won’t be suggested again`)}>
+                  <button type="button" className="btn btn-small btn-quiet" onClick={() => save([put('meta', { ...view.settings, notBills: [...new Set([...(ignored ?? []), found.key])] })], `${found.name} won’t be suggested again`)}>
                     Not a bill<span className="sr-only">, {found.name}</span>
                   </button>
                 </span>
@@ -127,6 +127,30 @@ export function BillsPage() {
             </Panel>
           </div>
         </div>
+      )}
+      {ignored && ignored.length > 0 && (
+        <Panel title="Dismissed suggestions">
+          <details className="more">
+            <summary>{plural(ignored.length, 'suggestion')} hidden</summary>
+            <ul className="rows">
+              {ignored.map((key) => {
+                const label = key.replace(/^(?:expense|income):/, '');
+                return (
+                  <li key={key} className="due">
+                    <span className="row"><span className="row-main"><strong>{label}</strong></span></span>
+                    <span className="due-actions">
+                      <button
+                        type="button" className="btn btn-small"
+                        onClick={() => save([put('meta', { ...view.settings, notBills: ignored.filter((item) => item !== key) })], `Will suggest ${label} again`)}
+                      >Restore
+                      </button>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        </Panel>
       )}
       {open && <BillDialog key={open.bill?.id ?? 'new'} bill={open.bill} start={open.start} onClose={() => setOpen(null)} />}
     </>

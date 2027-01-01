@@ -22,20 +22,22 @@ function GoalDialog({ goal, onSave, onRemove, onClose }: { goal: SavingsGoal | n
   const [saved, setSaved] = useState(goal ? String(goal.savedAmount) : '0');
   const [targetDate, setTargetDate] = useState(goal?.targetDate ?? '');
   const [note, setNote] = useState(goal?.note ?? '');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ field: 'name' | 'target' | 'saved' | 'date'; text: string } | null>(null);
 
   function submit() {
     const cleanName = name.trim();
-    const targetAmount = round2(readAmount(target) ?? 0);
-    const savedAmount = round2(Math.max(0, readAmount(saved) ?? 0));
-    if (!cleanName) { setError('Give this goal a name.'); return; }
-    if (!(targetAmount > 0)) { setError('Enter a target amount above 0.'); return; }
-    if (targetDate && !isDate(targetDate)) { setError('Choose a valid target date.'); return; }
+    const rawTarget = readAmount(target);
+    const targetAmount = round2(rawTarget ?? 0);
+    const rawSaved = saved.trim() === '' ? 0 : readAmount(saved);
+    if (!cleanName) { setError({ field: 'name', text: 'Give this goal a name.' }); return; }
+    if (rawTarget === null || !(targetAmount > 0)) { setError({ field: 'target', text: 'Enter a target amount above 0.' }); return; }
+    if (rawSaved === null || rawSaved < 0) { setError({ field: 'saved', text: 'Enter 0 or more.' }); return; }
+    if (targetDate && !isDate(targetDate)) { setError({ field: 'date', text: 'Choose a valid target date.' }); return; }
     onSave({
       id: goal?.id ?? newId('goal'),
       name: cleanName,
       targetAmount,
-      savedAmount,
+      savedAmount: round2(rawSaved),
       ...(targetDate ? { targetDate } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
     });
@@ -55,38 +57,41 @@ function GoalDialog({ goal, onSave, onRemove, onClose }: { goal: SavingsGoal | n
         </>
       )}
     >
-      <TextField label="Goal name" value={name} onChange={(value) => { setName(value); setError(null); }} placeholder="Emergency fund, trip, laptop" error={error && !name.trim() ? error : null} autoComplete="off" />
+      <TextField label="Goal name" value={name} onChange={(value) => { setName(value); setError(null); }} placeholder="Emergency fund, trip, laptop" error={error?.field === 'name' ? error.text : null} autoComplete="off" />
       <div className="field-row">
-        <NumberField label="Target" unit="$" value={target} onChange={(value) => { setTarget(value); setError(null); }} wrap="grow" error={error && name.trim() && !(readAmount(target) ?? 0) ? error : null} />
-        <NumberField label="Saved so far" unit="$" value={saved} onChange={setSaved} wrap="grow" />
+        <NumberField label="Target" unit="$" value={target} onChange={(value) => { setTarget(value); setError(null); }} wrap="grow" error={error?.field === 'target' ? error.text : null} />
+        <NumberField label="Saved so far" unit="$" value={saved} onChange={(value) => { setSaved(value); setError(null); }} wrap="grow" error={error?.field === 'saved' ? error.text : null} />
       </div>
-      <Field label="Target date" hint="Optional. Used to work out how much to set aside each month.">
-        {(props) => <input {...props} type="date" className="input" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} />}
+      <Field label="Target date" hint="Optional. Used to work out how much to set aside each month." error={error?.field === 'date' ? error.text : null}>
+        {(props) => <input {...props} type="date" className="input" value={targetDate} onChange={(event) => { setTargetDate(event.target.value); setError(null); }} />}
       </Field>
       <TextField label="Note" value={note} onChange={setNote} placeholder="Where you keep it, or a reminder" autoComplete="off" />
     </Dialog>
   );
 }
 
-function AddFundsDialog({ goal, onAdd, onClose }: { goal: SavingsGoal; onAdd: (amount: number) => void; onClose: () => void }) {
+function AddFundsDialog({ goal, onAdjust, onClose }: { goal: SavingsGoal; onAdjust: (delta: number) => void; onClose: () => void }) {
+  const [mode, setMode] = useState<'add' | 'withdraw'>('add');
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   function submit() {
     const amount = round2(readAmount(value) ?? 0);
     if (!(amount > 0)) { setError('Enter an amount above 0.'); return; }
-    onAdd(amount);
+    if (mode === 'withdraw' && amount > goal.savedAmount) { setError(`You can withdraw up to ${money(goal.savedAmount)}.`); return; }
+    onAdjust(mode === 'add' ? amount : -amount);
     onClose();
   }
 
   return (
     <Dialog
-      title={`Add to ${goal.name}`}
+      title={mode === 'add' ? `Add to ${goal.name}` : `Withdraw from ${goal.name}`}
       onClose={onClose}
       onSubmit={submit}
-      actions={<button type="submit" className="btn btn-primary push">Add</button>}
+      actions={<button type="submit" className="btn btn-primary push">{mode === 'add' ? 'Add' : 'Withdraw'}</button>}
     >
-      <NumberField label="Amount to add" unit="$" value={value} onChange={(next) => { setValue(next); setError(null); }} error={error} big autoFocus />
+      <Choice label="Action" value={mode} onChange={(next) => { setMode(next); setError(null); }} options={[['add', 'Add'], ['withdraw', 'Withdraw']] as const} />
+      <NumberField label={mode === 'add' ? 'Amount to add' : 'Amount to withdraw'} unit="$" value={value} onChange={(next) => { setValue(next); setError(null); }} error={error} big autoFocus />
       <p className="quiet">Currently {money(goal.savedAmount)} of {money(goal.targetAmount)}.</p>
     </Dialog>
   );
@@ -101,7 +106,7 @@ function GoalsView() {
   const totals = useMemo(() => {
     const saved = round2(sum(goals, (goal) => goal.savedAmount));
     const target = round2(sum(goals, (goal) => goal.targetAmount));
-    const remaining = round2(Math.max(0, target - saved));
+    const remaining = round2(sum(goals, (goal) => Math.max(0, goal.targetAmount - goal.savedAmount)));
     const pct = target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
     return { saved, target, remaining, pct };
   }, [goals]);
@@ -116,9 +121,9 @@ function GoalsView() {
     save([goalsRecord(goals.filter((item) => item.id !== goal.id))], `Deleted ${goal.name}`);
   }
 
-  function deposit(goal: SavingsGoal, amount: number) {
-    const updated = goals.map((item) => (item.id === goal.id ? { ...item, savedAmount: round2(item.savedAmount + amount) } : item));
-    save([goalsRecord(updated)], `Added ${money(amount)} to ${goal.name}`);
+  function adjustGoal(goal: SavingsGoal, delta: number) {
+    const updated = goals.map((item) => (item.id === goal.id ? { ...item, savedAmount: round2(Math.max(0, item.savedAmount + delta)) } : item));
+    save([goalsRecord(updated)], delta >= 0 ? `Added ${money(delta)} to ${goal.name}` : `Withdrew ${money(-delta)} from ${goal.name}`);
   }
 
   if (goals.length === 0) {
@@ -154,7 +159,11 @@ function GoalsView() {
               : goal.targetDate
                 ? progress.overdue
                   ? `Past ${fullDate(goal.targetDate)}`
-                  : `By ${fullDate(goal.targetDate)}${progress.perMonthNeeded !== null ? ` · ${money(progress.perMonthNeeded)}/mo` : ''}`
+                  : progress.daysLeft === 0
+                    ? 'Due today'
+                    : progress.daysLeft !== null && progress.daysLeft <= 30
+                      ? `By ${fullDate(goal.targetDate)} · ${money(progress.remaining)} left`
+                      : `By ${fullDate(goal.targetDate)}${progress.perMonthNeeded !== null ? ` · ${money(progress.perMonthNeeded)}/mo` : ''}`
                 : `${money(progress.remaining)} left`;
             return (
               <li key={goal.id} className="due">
@@ -171,7 +180,7 @@ function GoalsView() {
                   <span className="row-amount">{money(goal.savedAmount)}<small>of {money(goal.targetAmount)}</small></span>
                 </div>
                 <div className="due-actions">
-                  <button type="button" className="btn btn-small" onClick={() => setAdding(goal)}><Plus size={15} aria-hidden="true" />Add</button>
+                  <button type="button" className="btn btn-small" onClick={() => setAdding(goal)}><Plus size={15} aria-hidden="true" />Add<span className="sr-only"> to {goal.name}</span></button>
                   <button type="button" className="icon-btn" aria-label={`Edit ${goal.name}`} onClick={() => setEditing(goal)}><Pencil size={16} aria-hidden="true" /></button>
                 </div>
               </li>
@@ -187,7 +196,7 @@ function GoalsView() {
           onClose={() => setEditing(null)}
         />
       )}
-      {adding && <AddFundsDialog goal={adding} onAdd={(amount) => deposit(adding, amount)} onClose={() => setAdding(null)} />}
+      {adding && <AddFundsDialog goal={adding} onAdjust={(delta) => adjustGoal(adding, delta)} onClose={() => setAdding(null)} />}
     </>
   );
 }
@@ -224,7 +233,7 @@ function TrendsOverview({ range, setRange }: { range: string; setRange: (next: s
   const reviewYear = range === 'last-year' ? prevYear : range === 'year' ? thisYear : null;
   const review = useMemo(() => (reviewYear ? yearSummary(view.entries, view.folders, reviewYear) : null), [reviewYear, view.entries, view.folders]);
   const hasPrevYear = useMemo(() => view.entries.some((entry) => entry.date.startsWith(`${prevYear}-`)), [view.entries, prevYear]);
-  const indexes = averages?.series.filter((series) => series.group === 'index') ?? [];
+  const indexes = averages?.series.filter((series) => series.group === 'index' || series.group === 'utility') ?? [];
 
   if (view.entries.length === 0) {
     return <Empty title="Nothing to compare yet"><p>Once you have a few weeks of entries, this page shows how your months, folders and places compare.</p></Empty>;
@@ -275,9 +284,9 @@ function TrendsOverview({ range, setRange }: { range: string; setRange: (next: s
                   ...(review.cameIn > 0 ? [
                     { label: 'Came in', value: money(review.cameIn) },
                     {
-                      label: 'Saved',
-                      value: money(review.saved),
-                      detail: review.savingsRatePct !== null ? `${review.savingsRatePct}% of income` : undefined,
+                      label: review.saved < 0 ? 'Overspent' : 'Saved',
+                      value: money(Math.abs(review.saved)),
+                      detail: review.savingsRatePct !== null ? (review.saved < 0 ? `${Math.abs(review.savingsRatePct)}% over income` : `${review.savingsRatePct}% of income`) : undefined,
                       tone: review.saved < 0 ? 'danger' as const : 'good' as const,
                     },
                   ] : []),
@@ -341,7 +350,7 @@ function TrendsOverview({ range, setRange }: { range: string; setRange: (next: s
                       {months.map((row) => <td key={row.month} className="num">{wholeMoney(kind === 'expense' ? row.spent : row.cameIn)}</td>)}
                       <td className="num">{wholeMoney(sum(folders, (row) => row.average))}</td>
                       <td className="num"><strong>{wholeMoney(sum(folders, (row) => row.total))}</strong></td>
-                      <td className="num quiet">100%</td>
+                      <td className="num quiet">{sum(folders, (row) => row.total) > 0 ? '100%' : '0%'}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -382,7 +391,10 @@ function TrendsOverview({ range, setRange }: { range: string; setRange: (next: s
                 <Panel title="Prices across the US" note={`How much more things cost than a year earlier, from the Bureau of Labor Statistics for ${monthLabel(monthOf(indexes[0].latestDate))}.`}>
                   <dl className="sums">
                     {indexes.map((series) => (
-                      <div key={series.key}><dt><a href={series.sourceUrl} target="_blank" rel="noreferrer">{averageName(series.key, series.label)}</a></dt><dd>{series.yoyPct === null ? 'Not published' : `${series.yoyPct > 0 ? '+' : series.yoyPct < 0 ? '−' : ''}${Math.abs(series.yoyPct).toFixed(1)}%`}</dd></div>
+                      <div key={series.key}>
+                        <dt><a href={series.sourceUrl} target="_blank" rel="noreferrer">{averageName(series.key, series.label)}</a>{series.group === 'utility' && <small> · ${series.latestValue.toFixed(3)}/{series.unit}</small>}</dt>
+                        <dd>{series.yoyPct === null ? 'Not published' : `${series.yoyPct > 0 ? '+' : series.yoyPct < 0 ? '−' : ''}${Math.abs(series.yoyPct).toFixed(1)}%`}</dd>
+                      </div>
                     ))}
                   </dl>
                 </Panel>
@@ -397,7 +409,13 @@ function TrendsOverview({ range, setRange }: { range: string; setRange: (next: s
 
 export function TrendsPage({ params }: { params: URLSearchParams }) {
   const { view } = useApp();
-  const [range, setRange] = useState('6');
+  const [range, setRange] = useState(() => {
+    try { return sessionStorage.getItem('ledger-trends-range') || '6'; } catch { return '6'; }
+  });
+  const updateRange = (next: string) => {
+    setRange(next);
+    try { sessionStorage.setItem('ledger-trends-range', next); } catch { /* ignore */ }
+  };
   const goalsTab = params.get('view') === 'goals';
   return (
     <>
@@ -406,7 +424,7 @@ export function TrendsPage({ params }: { params: URLSearchParams }) {
         <a href={linkTo('trends')} aria-current={goalsTab ? undefined : 'page'}>Overview</a>
         <a href={linkTo('trends', { view: 'goals' })} aria-current={goalsTab ? 'page' : undefined}>Goals{view.goals.length > 0 ? ` (${view.goals.length})` : ''}</a>
       </nav>
-      {goalsTab ? <GoalsView /> : <TrendsOverview range={range} setRange={setRange} />}
+      {goalsTab ? <GoalsView /> : <TrendsOverview range={range} setRange={updateRange} />}
     </>
   );
 }

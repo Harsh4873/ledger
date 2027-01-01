@@ -107,6 +107,10 @@ interface Toast {
   undo: () => void;
 }
 
+const BACKUP_AT_KEY = 'harsh-ledger-last-backup-v1';
+const readLastBackup = () => { try { return Number(localStorage.getItem(BACKUP_AT_KEY) || 0) || 0; } catch { return 0; } };
+const writeLastBackup = (at: number) => { try { localStorage.setItem(BACKUP_AT_KEY, String(at)); } catch { /* ignore */ } };
+
 export function App() {
   const [ledger] = useState(openLedger);
   const [example, setExample] = useState<Ledger | null>(null);
@@ -119,6 +123,7 @@ export function App() {
   const [toast, setToast] = useState<Toast | null>(null);
   const [editing, setEditing] = useState<{ entry?: Entry; start?: EntryStart } | null>(null);
   const [more, setMore] = useState(false);
+  const [lastBackupAt, setLastBackupAt] = useState(readLastBackup);
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => watchTheme(), []);
@@ -190,7 +195,12 @@ export function App() {
     };
   }, [view, now, averages, guess, save, example]);
 
-  const backup = () => download(`ledger-backup-${now}.json`, writeBackup(ledger.getVault()), 'application/json');
+  const backup = () => {
+    download(`ledger-backup-${now}.json`, writeBackup(ledger.getVault()), 'application/json');
+    const at = Date.now();
+    writeLastBackup(at);
+    setLastBackupAt(at);
+  };
   const showExample = () => {
     setExample(createLedger({ seed: exampleVault(now, averages?.series.find((series) => series.key === 'gas_us')) }));
     setToast(null);
@@ -254,7 +264,7 @@ export function App() {
             </div>
           )}
           <PageGuard key={pageKey} onBackup={backup}>
-            {route.page === 'month' && <MonthPage params={route.params} onExample={example ? undefined : showExample} />}
+            {route.page === 'month' && <MonthPage params={route.params} onExample={example ? undefined : showExample} onBackup={example || sync.status !== 'off' ? undefined : backup} lastBackupAt={lastBackupAt} />}
             {route.page === 'entries' && <EntriesPage params={route.params} />}
             {route.page === 'bills' && <BillsPage />}
             {route.page === 'shopping' && <ShoppingPage params={route.params} />}

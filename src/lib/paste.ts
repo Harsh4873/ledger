@@ -82,8 +82,8 @@ export function readPaste(text: string, now: string): { found: PastedLine[]; mis
   text.split(/\r\n|\n|\r/).forEach((source, index) => {
     let rest = source.replace(/^\s*(?:[-*•–]|\[[ x]?\]|\d+[.)])\s+/i, '').trim();
     if (!rest) return;
-    const tags = [...rest.matchAll(/(?:^|\s)#([a-z][\w-]*)/gi)].map((match) => match[1].toLowerCase());
-    rest = rest.replace(/(^|\s)#[a-z][\w-]*/gi, '$1');
+    const tags = [...rest.matchAll(/(?:^|\s)#([a-z][\w-]*|\d{4})\b/gi)].map((match) => match[1].toLowerCase());
+    rest = rest.replace(/(^|\s)#(?:[a-z][\w-]*|\d{4})\b/gi, '$1');
     const dated = takeDate(rest, now);
     if (dated && !/[a-z0-9]/i.test(dated.rest)) {
       heading = dated.date;

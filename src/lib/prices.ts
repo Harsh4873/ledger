@@ -21,10 +21,13 @@ export const priceEach = (item: PriceBookItem, seen: PriceObservation) => priceP
 
 const newestFirst = (a: PriceObservation, b: PriceObservation) => b.date.localeCompare(a.date);
 
-/** The latest price at each store, cheapest first, with old prices after the rest. */
+/** The latest price at each store, cheapest first, with old prices after the rest. Later entries win same-day ties. */
 export function storePrices(item: PriceBookItem, now: string): StorePrice[] {
   const latest = new Map<string, StorePrice>();
-  for (const seen of [...item.observations].sort(newestFirst)) {
+  const ordered = item.observations
+    .map((seen, index) => ({ seen, index }))
+    .sort((a, b) => b.seen.date.localeCompare(a.seen.date) || b.index - a.index);
+  for (const { seen } of ordered) {
     const key = seen.store.trim().toLowerCase();
     const each = priceEach(item, seen);
     if (each === null || latest.has(key)) continue;
@@ -81,11 +84,22 @@ export function byStore(list: readonly ListItem[]): StoreStop[] {
     .sort((a, b) => Number(!a.store) - Number(!b.store) || b.items.length - a.items.length || a.store.localeCompare(b.store));
 }
 
+export function shoppingListText(list: readonly ListItem[]): string {
+  const stops = byStore(list.filter((line) => !line.checked));
+  if (stops.length === 0) return '';
+  return stops.map((stop) => {
+    const head = stop.store ? `${stop.store}${stop.total > 0 ? ` (~$${stop.total.toFixed(2)})` : ''}` : 'Shopping list';
+    const items = stop.items.map((line) => `- ${line.name}${line.qty > 1 ? ` ×${line.qty}` : ''}${line.estimatedPrice > 0 ? ` ($${round2(line.estimatedPrice * line.qty).toFixed(2)})` : ''}`);
+    return [head, ...items].join('\n');
+  }).join('\n\n');
+}
+
 export interface OneStop {
   store: string;
   total: number;
   /** How many of the priced items this store has a price for. */
   known: number;
+  oldCount: number;
   missing: string[];
 }
 
@@ -125,13 +139,16 @@ export function planTrip(list: readonly ListItem[], items: readonly PriceBookIte
 
   const oneStop = [...names].map(([key, store]) => {
     let total = 0;
+    let oldCount = 0;
     const missing: string[] = [];
     for (const { line, amount, prices } of known) {
       const price = prices.find((entry) => entry.store.toLowerCase() === key);
-      if (price) total += price.each * amount;
-      else missing.push(line.name);
+      if (price) {
+        total += price.each * amount;
+        if (price.old) oldCount += 1;
+      } else missing.push(line.name);
     }
-    return { store, total: round2(total), known: known.length - missing.length, missing };
+    return { store, total: round2(total), known: known.length - missing.length, oldCount, missing };
   })
     .filter((stop) => stop.known >= Math.max(1, known.length / 2))
     .sort((a, b) => b.known - a.known || a.total - b.total);

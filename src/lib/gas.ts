@@ -41,7 +41,7 @@ export function averageOn(series: AverageSeries | undefined, date: string): { va
 export function fillUps(entries: readonly Entry[], series?: AverageSeries): FillUp[] {
   const fills = entries
     .filter((entry) => entry.kind === 'expense' && (entry.gallons ?? 0) > 0)
-    .sort((a, b) => a.date.localeCompare(b.date) || (a.odometer ?? 0) - (b.odometer ?? 0) || a.createdAtMs - b.createdAtMs);
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.odometer !== undefined && b.odometer !== undefined ? a.odometer - b.odometer : 0) || a.createdAtMs - b.createdAtMs);
 
   let start: number | null = null;
   let used = 0;
@@ -91,6 +91,8 @@ export interface GasTotals {
   miles: number;
   /** Average difference from the published price, weighted by gallons. */
   versusAverage: number | null;
+  /** Gallons bought in weeks that have a published benchmark price. */
+  comparedGallons: number;
 }
 
 export function gasTotals(fills: readonly FillUp[]): GasTotals {
@@ -122,6 +124,7 @@ export function gasTotals(fills: readonly FillUp[]): GasTotals {
     costPerMile: miles > 0 ? milesCost / miles : null,
     miles,
     versusAverage: compared > 0 ? difference / compared : null,
+    comparedGallons: round2(compared),
   };
 }
 
@@ -160,13 +163,17 @@ export function stations(fills: readonly FillUp[]): Station[] {
     };
   });
   const comparable = out.every((station) => station.versusAverage !== null);
-  return out.sort((a, b) => (comparable ? a.versusAverage! - b.versusAverage! : a.price - b.price));
+  return out.sort((a, b) => {
+    if (comparable) return a.versusAverage! - b.versusAverage!;
+    if ((a.versusAverage !== null) !== (b.versusAverage !== null)) return a.versusAverage !== null ? -1 : 1;
+    return a.versusAverage !== null && b.versusAverage !== null ? a.versusAverage - b.versusAverage : a.price - b.price;
+  });
 }
 
 export function fillUpsCsv(fills: readonly FillUp[]): string {
   return toCsv([
-    ['date', 'station', 'grade', 'gallons_or_kwh', 'total_usd', 'price_per_unit', 'odometer', 'miles', 'mpg_or_mi_per_kwh', 'cost_per_mile', 'vs_average', 'partial_fill'],
-    ...[...fills].reverse().map((fill) => [
+    ['date', 'station', 'grade', 'gallons_or_kwh', 'total_usd', 'price_per_unit', 'odometer', 'miles', 'mpg_or_mi_per_kwh', 'cost_per_mile', 'vs_average', 'partial_fill', 'skipped_fill'],
+    ...[...fills].sort((a, b) => b.entry.date.localeCompare(a.entry.date) || b.entry.createdAtMs - a.entry.createdAtMs).map((fill) => [
       fill.entry.date,
       fill.entry.merchant,
       fill.entry.fuelGrade ?? '',
@@ -179,6 +186,7 @@ export function fillUpsCsv(fills: readonly FillUp[]): string {
       fill.costPerMile !== undefined ? fill.costPerMile.toFixed(3) : undefined,
       fill.versusAverage !== undefined ? fill.versusAverage.toFixed(3) : undefined,
       fill.entry.partialFill ? 'yes' : '',
+      fill.entry.skippedFill ? 'yes' : '',
     ]),
   ]);
 }

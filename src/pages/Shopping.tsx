@@ -1,10 +1,10 @@
-import { Download, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Copy, Download, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { download, linkTo, newId, put, useApp } from '../context';
 import { averageName } from '../data/averages';
 import { agoLabel, fullDate, isDate, monthLabel, monthOf, today } from '../lib/dates';
 import { money, plural, readAmount, round2, sum } from '../lib/money';
-import { atCheapest, averageFor, bestPrice, byStore, findItem, planTrip, pricesCsv, saving, storeNames, storePrices } from '../lib/prices';
+import { atCheapest, averageFor, bestPrice, byStore, findItem, planTrip, pricesCsv, saving, shoppingListText, storeNames, storePrices } from '../lib/prices';
 import { pricePer, pricePerText, sizeText, unitMoney, unitShort } from '../lib/units';
 import type { Entry, ListItem, PriceBookItem } from '../types';
 import { Dialog } from '../ui/Dialog';
@@ -64,6 +64,7 @@ function FinishDialog({ bought, onClose }: { bought: readonly ListItem[]; onClos
   const [prices, setPrices] = useState<Record<string, string>>(() => Object.fromEntries(bought.map((line) => [line.id, line.estimatedPrice ? String(line.estimatedPrice) : ''])));
   const [totals, setTotals] = useState<Record<string, string>>({});
   const [date, setDate] = useState(now);
+  const [error, setError] = useState('');
   const stops = byStore(bought);
   const priceOf = (line: ListItem) => Math.max(0, readAmount(prices[line.id] ?? '') ?? 0);
   const listed = (items: readonly ListItem[]) => sum(items, (line) => priceOf(line) * line.qty);
@@ -74,7 +75,9 @@ function FinishDialog({ bought, onClose }: { bought: readonly ListItem[]; onClos
   const all = sum(stops, paid);
 
   function finish() {
-    if (!isDate(date)) return;
+    if (!isDate(date)) { setError('Pick a valid date.'); return; }
+    if (!(all > 0)) { setError('Enter at least one price or store total above $0.'); return; }
+    setError('');
     const at = Date.now();
     const entries = stops.flatMap((stop, index): Entry[] => {
       const amount = round2(paid(stop));
@@ -115,16 +118,21 @@ function FinishDialog({ bought, onClose }: { bought: readonly ListItem[]; onClos
   return (
     <Dialog title="Finish shopping" wide onClose={onClose} onSubmit={finish} dirty actions={<button type="submit" className="btn btn-primary push">Save {money(all)}</button>}>
       <p>Correct any prices from your receipt. Each store becomes one entry, and prices for items in your price book are saved there too.</p>
-      <Field label="Date">{(props) => <input {...props} type="date" className="input" value={date} onChange={(event) => setDate(event.target.value)} />}</Field>
+      <Field label="Date" error={error && !isDate(date) ? error : null}>{(props) => <input {...props} type="date" className="input" value={date} onChange={(event) => { setDate(event.target.value); setError(''); }} />}</Field>
+      {error && isDate(date) && <p className="field-error" role="alert">{error}</p>}
       {stops.map((stop) => (
         <fieldset className="group" key={stop.store || 'none'}>
           <legend>{stop.store || 'No store chosen'}</legend>
-          {stop.items.map((line) => (
-            <div className="priced" key={line.id}>
-              <span>{line.name}{line.qty > 1 && <small>{line.qty} of them</small>}</span>
-              <NumberField label={`Price of ${line.name}`} unit="$" value={prices[line.id] ?? ''} onChange={(value) => setPrices({ ...prices, [line.id]: value })} wrap="bare" />
-            </div>
-          ))}
+          {stop.items.map((line) => {
+            const item = view.items.find((entry) => entry.id === line.itemId);
+            const savedSize = item ? storePrices(item, now).find((s) => s.store.toLowerCase() === line.store.trim().toLowerCase())?.seen ?? storePrices(item, now)[0]?.seen : undefined;
+            return (
+              <div className="priced" key={line.id}>
+                <span>{line.name}{(line.qty > 1 || savedSize) && <small>{[line.qty > 1 ? `${line.qty} of them` : '', savedSize ? `price book size: ${sizeText(savedSize.quantity, savedSize.unit)}` : ''].filter(Boolean).join(' · ')}</small>}</span>
+                <NumberField label={`Price of ${line.name}`} unit="$" value={prices[line.id] ?? ''} onChange={(value) => { setPrices({ ...prices, [line.id]: value }); setError(''); }} wrap="bare" />
+              </div>
+            );
+          })}
           <div className="priced priced-total">
             <span>Total paid<small>Change it to include tax</small></span>
             <NumberField label={`Total paid at ${stop.store || 'no store'}`} unit="$" value={totals[stop.store] ?? (listed(stop.items) ? listed(stop.items).toFixed(2) : '')} onChange={(value) => setTotals({ ...totals, [stop.store]: value })} wrap="bare" />
@@ -141,6 +149,7 @@ function ListView() {
   const [name, setName] = useState('');
   const [open, setOpen] = useState<ListItem | null>(null);
   const [finishing, setFinishing] = useState<ListItem[] | null>(null);
+  const [copied, setCopied] = useState(false);
   const stops = byStore(list);
   const plan = useMemo(() => planTrip(list, view.items, now), [list, view.items, now]);
   const ticked = list.filter((line) => line.checked);
@@ -208,6 +217,20 @@ function ListView() {
                   {ticked.length < list.length ? 'Tick all' : 'Untick all'}
                 </button>
               )}
+              <button
+                type="button" className="btn"
+                onClick={async () => {
+                  const text = shoppingListText(list) || list.map((l) => `- ${l.name}`).join('\n');
+                  try {
+                    await navigator.clipboard.writeText(text);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 1800);
+                  } catch {
+                    setCopied(false);
+                  }
+                }}
+              ><Copy size={18} aria-hidden="true" />{copied ? 'Copied' : 'Copy list'}
+              </button>
               {ticked.length > 0 && <button type="button" className="btn" onClick={() => set(list.filter((line) => !line.checked), `Removed ${plural(ticked.length, 'item')}`)}><Trash2 size={18} aria-hidden="true" />Remove ticked</button>}
             </div>
           </div>
@@ -222,7 +245,7 @@ function ListView() {
                     <div><dt>Each item where it is cheapest<small>{plural(plan.cheapest.stores, 'store')}</small></dt><dd>{money(plan.cheapest.total)}</dd></div>
                     {plan.oneStop.slice(0, 4).map((stop) => (
                       <div key={stop.store}>
-                        <dt>{stop.missing.length > 0 ? 'What you can price at' : 'Everything at'} {stop.store}{stop.missing.length > 0 && <small>No price saved for {stop.missing.slice(0, 3).join(', ')}{stop.missing.length > 3 ? ` and ${stop.missing.length - 3} more` : ''}</small>}</dt>
+                        <dt>{stop.missing.length > 0 ? 'What you can price at' : 'Everything at'} {stop.store}{(stop.missing.length > 0 || stop.oldCount > 0) && <small>{[stop.missing.length > 0 ? `No price saved for ${stop.missing.slice(0, 3).join(', ')}${stop.missing.length > 3 ? ` and ${stop.missing.length - 3} more` : ''}` : '', stop.oldCount > 0 ? `${plural(stop.oldCount, 'older price')}` : ''].filter(Boolean).join(' · ')}</small>}</dt>
                         <dd>{money(stop.total)}</dd>
                       </div>
                     ))}

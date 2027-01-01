@@ -76,7 +76,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
       amount: row.amount,
       currency: row.currency,
       amountUsd: row.amountUsd,
-      ...(row.currency !== 'USD' && row.amountUsd > 0 ? { fxRateSnapshot: Number((row.amount / row.amountUsd).toPrecision(8)) } : {}),
+      ...(row.fxRateSnapshot ? { fxRateSnapshot: row.fxRateSnapshot } : row.currency !== 'USD' && row.amountUsd > 0 ? { fxRateSnapshot: Number((row.amount / row.amountUsd).toPrecision(8)) } : {}),
       folderId: folderFor(row),
       merchant: row.name,
       note: row.note,
@@ -85,6 +85,9 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
       ...(row.gallons ? { gallons: row.gallons } : {}),
       ...(row.odometer ? { odometer: row.odometer } : {}),
       ...(row.fuelGrade ? { fuelGrade: row.fuelGrade } : {}),
+      ...(row.partialFill ? { partialFill: true } : {}),
+      ...(row.skippedFill ? { skippedFill: true } : {}),
+      ...(row.billId ? { billId: row.billId } : {}),
       createdAtMs: at + chosen.length - index,
     }));
     const matched = matchPayments(entries, view.bills);
@@ -127,7 +130,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         <>
           <p>Most banks and cards have a download or export button on the page that lists your transactions. Choose CSV as the format.</p>
           <label className="drop">
-            <input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={(event) => { if (event.target.files?.[0]) void load(event.target.files[0]); }} />
+            <input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={(event) => { const input = event.target; if (input.files?.[0]) void load(input.files[0]); input.value = ''; }} />
             <strong>Choose a CSV file</strong>
             <span>It is read on this device and isn’t sent anywhere. You can check every row before anything is saved.</span>
           </label>
